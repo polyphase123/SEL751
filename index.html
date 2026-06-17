@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEL-751 Feeder Protection Relay Digital Twin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:bold&family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- TOP HEADER -->
+        <header class="main-header">
+            <div class="logo-area" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="logo-sel">SEL</span>
+                    <span class="logo-divider">|</span>
+                    <span class="logo-title">SEL-751 Feeder Protection Relay Digital Twin</span>
+                </div>
+                <span style="font-size: 10px; color: #ef4444; font-weight: 600; font-style: italic; margin-left: 2px;">Developed as a sidequest by Engr. Franz Xyrlo I. Tobias, PEE</span>
+            </div>
+            <div class="mode-toggles">
+                <div class="toggle-btn-group mobile-view-toggle">
+                    <button id="btn-view-panel" class="toggle-btn active">Front Panel</button>
+                    <button id="btn-view-control" class="toggle-btn">Control Room</button>
+                </div>
+                <span class="mode-label">Language:</span>
+                <div class="toggle-btn-group" style="margin-right: 15px;">
+                    <button id="btn-lang-en" class="toggle-btn active">EN</button>
+                    <button id="btn-lang-es" class="toggle-btn">ES</button>
+                </div>
+                <span class="mode-label">Display Mode:</span>
+                <div class="toggle-btn-group" style="margin-right: 15px;">
+                    <button id="btn-lcd-mode" class="toggle-btn active">Standard 2x16 LCD</button>
+                    <button id="btn-touch-mode" class="toggle-btn">5" Color Touchscreen</button>
+                </div>
+                <span class="mode-label">Audio:</span>
+                <div class="toggle-btn-group" style="margin-right: 15px;">
+                    <button id="btn-audio-on" class="toggle-btn active">ON</button>
+                    <button id="btn-audio-off" class="toggle-btn">OFF</button>
+                </div>
+                
+                <button id="btn-global-reset-header" class="header-action-btn reset" title="Reset all practice progress and restore relay factory settings">
+                    🔄 Global Reset
+                </button>
+                <button id="btn-help-header" class="header-action-btn help" title="Show Quick User Guide & Tips">
+                    ❓ Help Guide
+                </button>
+                <button id="btn-guide-toggle" class="header-action-btn guide-mode" title="Toggle Interactive Help/Guide Mode. When enabled, click any physical button, HMI key, or port to inspect its purpose.">
+                    📘 Interactive Guide: OFF
+                </button>
+            </div>
+        </header>
+
+        <main class="main-layout">
+            <!-- LEFT COLUMN: PHYSICAL RELAY DEVICE -->
+            <section class="device-section">
+                <div class="relay-bezel">
+                    <!-- TOP BRANDING -->
+                    <div class="bezel-header">
+                        <div class="header-left">
+                            <div class="sel-logo-box">SEL</div>
+                            <div class="sel-corp">
+                                <span>SCHWEITZER</span>
+                                <span>ENGINEERING</span>
+                                <span>LABORATORIES</span>
+                            </div>
+                        </div>
+                        <div class="header-right">
+                            <div class="sel-model">SEL-751</div>
+                            <div class="sel-line"></div>
+                            <div class="sel-purpose">FEEDER PROTECTION RELAY</div>
+                        </div>
+                    </div>
+
+                    <!-- SCREEN & CONTROLS PANEL -->
+                    <div class="bezel-main-panel">
+                        <!-- SCREEN CONTAINER -->
+                        <div class="screen-container">
+                            <!-- STANDARD LCD DISPLAY -->
+                            <div id="lcd-screen" class="lcd-display-wrapper">
+                                <div class="lcd-glow"></div>
+                                <div class="lcd-line" id="lcd-line1">SEL-751 FEEDER</div>
+                                <div class="lcd-line" id="lcd-line2">PROTECTION RELAY</div>
+                            </div>
+
+                            <!-- TOUCHSCREEN DISPLAY -->
+                            <div id="touch-screen" class="touch-display-wrapper hidden">
+                                <div class="touch-top-bar">
+                                    <span class="touch-screen-title" id="touch-title">Home</span>
+                                    <div class="touch-icons">
+                                        <span id="touch-group-indicator" class="group-indicator">GRP 1</span>
+                                        <span id="touch-lr-indicator" class="lr-indicator local">LOCAL</span>
+                                        <span id="touch-acc-indicator" class="group-indicator" style="background-color: #334155; margin: 0 4px;">ACC</span>
+                                        <div id="touch-diag-icon" class="diag-icon green"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="touch-content" id="touch-content-pane">
+                                    <!-- 1. HOME SCREEN FOLDERS -->
+                                    <div id="ts-screen-home" class="ts-tab-content">
+                                        <div class="ts-app-grid">
+                                            <button class="ts-app-card" data-target="ts-app-mimic">
+                                                <span class="ts-app-icon">🗺️</span>
+                                                <span class="ts-app-name">Bay Screens</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-folder-meter">
+                                                <span class="ts-app-icon">📊</span>
+                                                <span class="ts-app-name">Meter</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-folder-monitor">
+                                                <span class="ts-app-icon">🩺</span>
+                                                <span class="ts-app-name">Monitor</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-folder-reports">
+                                                <span class="ts-app-icon">📝</span>
+                                                <span class="ts-app-name">Reports</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-folder-control">
+                                                <span class="ts-app-icon">⚡</span>
+                                                <span class="ts-app-name">Control</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-folder-settings">
+                                                <span class="ts-app-icon">⚙️</span>
+                                                <span class="ts-app-name">Settings</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-folder-deviceinfo">
+                                                <span class="ts-app-icon">ℹ️</span>
+                                                <span class="ts-app-name">Device Info</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-screen-access">
+                                                <span class="ts-app-icon">🔒</span>
+                                                <span class="ts-app-name">Access Level</span>
+                                            </button>
+                                            <button class="ts-app-card" id="ts-btn-toggle-rotate">
+                                                <span class="ts-app-icon">🔄</span>
+                                                <span class="ts-app-name">Rotating Display</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- 2. METER FOLDER -->
+                                    <div id="ts-folder-meter" class="ts-tab-content hidden">
+                                        <div class="ts-app-grid">
+                                            <button class="ts-app-card" data-target="ts-app-meter-fundamental">
+                                                <span class="ts-app-icon">📈</span>
+                                                <span class="ts-app-name">Fundamental</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-meter-rms">
+                                                <span class="ts-app-icon">📊</span>
+                                                <span class="ts-app-name">RMS Values</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-meter-thermal">
+                                                <span class="ts-app-icon">🌡️</span>
+                                                <span class="ts-app-name">Thermal</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-meter-demand">
+                                                <span class="ts-app-icon">📉</span>
+                                                <span class="ts-app-name">Demand</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-meter-energy">
+                                                <span class="ts-app-icon">🔋</span>
+                                                <span class="ts-app-name">Energy</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-meter-maxmin">
+                                                <span class="ts-app-icon">↕️</span>
+                                                <span class="ts-app-name">Max/Min</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-meter-analog">
+                                                <span class="ts-app-icon">🔌</span>
+                                                <span class="ts-app-name">Analog Inputs</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-meter-math">
+                                                <span class="ts-app-icon">🧮</span>
+                                                <span class="ts-app-name">Math Variables</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-meter-light">
+                                                <span class="ts-app-icon">💡</span>
+                                                <span class="ts-app-name">Light Intensity</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-meter-phasor">
+                                                <span class="ts-app-icon">📈</span>
+                                                <span class="ts-app-name">Phasor Diagram</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-meter-synccheck">
+                                                <span class="ts-app-icon">🔄</span>
+                                                <span class="ts-app-name">Synchscope (25)</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- 3. MONITOR FOLDER -->
+                                    <div id="ts-folder-monitor" class="ts-tab-content hidden">
+                                        <div class="ts-app-grid">
+                                            <button class="ts-app-card" data-target="ts-app-monitor-breaker">
+                                                <span class="ts-app-icon">⏹️</span>
+                                                <span class="ts-app-name">Breaker Wear</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-monitor-battery">
+                                                <span class="ts-app-icon">🔋</span>
+                                                <span class="ts-app-name">Battery Monitor</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-monitor-rtd">
+                                                <span class="ts-app-icon">🌡️</span>
+                                                <span class="ts-app-name">RTD Status</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- 4. REPORTS FOLDER -->
+                                    <div id="ts-folder-reports" class="ts-tab-content hidden">
+                                        <div class="ts-app-grid">
+                                            <button class="ts-app-card" data-target="ts-app-reports-ser">
+                                                <span class="ts-app-icon">📋</span>
+                                                <span class="ts-app-name">SER Log</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-reports-summary">
+                                                <span class="ts-app-icon">📄</span>
+                                                <span class="ts-app-name">Trip Summary</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-reports-waveforms">
+                                                <span class="ts-app-icon">〰️</span>
+                                                <span class="ts-app-name">Waveforms</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- 5. CONTROL FOLDER -->
+                                    <div id="ts-folder-control" class="ts-tab-content hidden">
+                                        <div class="ts-app-grid">
+                                            <button class="ts-app-card" data-target="ts-app-control-breaker">
+                                                <span class="ts-app-icon">🕹️</span>
+                                                <span class="ts-app-name">Breaker Cmd</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-control-outputs">
+                                                <span class="ts-app-icon">🔆</span>
+                                                <span class="ts-app-name">Outputs Contact</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-control-localbits">
+                                                <span class="ts-app-icon">🎛️</span>
+                                                <span class="ts-app-name">Local Switch Bits</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- 6. SETTINGS FOLDER -->
+                                    <div id="ts-folder-settings" class="ts-tab-content hidden">
+                                        <div class="ts-app-grid">
+                                            <button class="ts-app-card" data-target="ts-app-settings-group">
+                                                <span class="ts-app-icon">📁</span>
+                                                <span class="ts-app-name">Group Settings</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-settings-global">
+                                                <span class="ts-app-icon">🌍</span>
+                                                <span class="ts-app-name">Global Config</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-settings-port">
+                                                <span class="ts-app-icon">🔌</span>
+                                                <span class="ts-app-name">Port Config</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- 7. DEVICE INFO FOLDER -->
+                                    <div id="ts-folder-deviceinfo" class="ts-tab-content hidden">
+                                        <div class="ts-app-grid">
+                                            <button class="ts-app-card" data-target="ts-app-deviceinfo-status">
+                                                <span class="ts-app-icon">💻</span>
+                                                <span class="ts-app-name">Relay Status</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-deviceinfo-arcflash">
+                                                <span class="ts-app-icon">⚡</span>
+                                                <span class="ts-app-name">Arc Flash Info</span>
+                                            </button>
+                                            <button class="ts-app-card" data-target="ts-app-deviceinfo-messages">
+                                                <span class="ts-app-icon">⚠️</span>
+                                                <span class="ts-app-name">Trip Messages</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- === APPLICATION VIEWS === -->
+                                    
+                                    <!-- A. BAY SCREEN / ONE-LINE MIMIC -->
+                                    <div id="ts-app-mimic" class="ts-tab-content hidden">
+                                        <div class="mimic-diagram">
+                                            <div class="bus-bar label-bus">BUS 13.8kV</div>
+                                            <div class="bus-line horizontal"></div>
+                                            
+                                            <!-- Line Disconnector 89-1 -->
+                                            <div class="bus-line vertical-to-breaker" style="height: 15px;"></div>
+                                            <div id="mimic-disconnector" class="mimic-switch closed" style="position: absolute; top: 40px; left: 71px; width: 18px; height: 18px; border: 2px solid #fbbf24; border-radius: 3px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10;" title="Disconnector Switch (89-1)">
+                                                <div class="switch-inner" style="width: 10px; height: 2px; background-color: #fbbf24; transition: transform 0.2s;"></div>
+                                            </div>
+                                            <div class="bus-line vertical-to-breaker" style="top: 58px; height: 7px;"></div>
+                                            
+                                            <!-- Breaker Symbol -->
+                                            <div id="breaker-symbol" class="breaker-symbol closed">
+                                                <div class="breaker-inner"></div>
+                                            </div>
+                                            <div class="bus-line vertical-from-breaker"></div>
+                                            <div class="bus-line horizontal-feeder"></div>
+                                            <div class="feeder-label" id="lbl-feeder-ts">FEEDER 101</div>
+                                            <div class="ct-sensor-box"><span class="ct-label">50/51</span></div>
+                                            
+                                            <!-- Ground Switch 57-1 -->
+                                            <div id="mimic-ground-switch" class="mimic-switch open" style="position: absolute; top: 125px; left: 130px; width: 18px; height: 18px; border: 2px solid #10b981; border-radius: 3px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10;" title="Ground Switch (57-1)">
+                                                <div class="switch-inner" style="width: 10px; height: 2px; background-color: #10b981; transform: rotate(-45deg); transition: transform 0.2s;"></div>
+                                            </div>
+                                            <div style="position: absolute; top: 143px; left: 138px; width: 2px; height: 8px; background-color: #64748b;"></div>
+                                            <div style="position: absolute; top: 151px; left: 133px; width: 12px; height: 2px; background-color: #64748b;"></div>
+                                            <div style="position: absolute; top: 154px; left: 136px; width: 6px; height: 2px; background-color: #64748b;"></div>
+                                            
+                                            <div class="mimic-live-readings">
+                                                <div class="mimic-val">Ia: <span id="mimic-ia">1.00</span> A</div>
+                                                <div class="mimic-val">P: <span id="mimic-p">0.34</span> kW</div>
+                                                <div class="mimic-val">Vll: <span id="mimic-v">120.0</span> V</div>
+                                                <div class="mimic-status-box">Status: <span id="mimic-status-text" class="status-closed">CLOSED</span></div>
+                                                <div class="mimic-val" style="font-size: 8px; margin-top: 4px; color: #fbbf24;">89-1: <span id="mimic-89-1-status">CLOSED</span></div>
+                                                <div class="mimic-val" style="font-size: 8px; color: #10b981;">57-1: <span id="mimic-57-1-status">OPEN (SAFE)</span></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- B. METER FUNDAMENTAL -->
+                                    <div id="ts-app-meter-fundamental" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Parameter</th>
+                                                        <th>Phase A</th>
+                                                        <th>Phase B</th>
+                                                        <th>Phase C</th>
+                                                        <th>Aux / Sequence</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>Current (A)</td>
+                                                        <td id="m-fund-ia">1.00</td>
+                                                        <td id="m-fund-ib">1.00</td>
+                                                        <td id="m-fund-ic">1.00</td>
+                                                        <td>Ig: <span id="m-fund-ig">0.00</span> | I2: <span id="m-fund-i2">0.00</span></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Voltage (V)</td>
+                                                        <td id="m-fund-va">120.0</td>
+                                                        <td id="m-fund-vb">120.0</td>
+                                                        <td id="m-fund-vc">120.0</td>
+                                                        <td>Vs: <span id="m-fund-vs">120.0</span></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Angles (°)</td>
+                                                        <td>0.0°</td>
+                                                        <td>240.0°</td>
+                                                        <td>120.0°</td>
+                                                        <td>Sync: <span id="m-fund-ang">0.0°</span></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- C. METER RMS -->
+                                    <div id="ts-app-meter-rms" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>RMS Quantity</th>
+                                                        <th>Phase A</th>
+                                                        <th>Phase B</th>
+                                                        <th>Phase C</th>
+                                                        <th>System</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>Current (A rms)</td>
+                                                        <td id="m-rms-ia">1.00</td>
+                                                        <td id="m-rms-ib">1.00</td>
+                                                        <td id="m-rms-ic">1.00</td>
+                                                        <td>Freq: <span id="m-rms-freq">60.00</span> Hz</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Voltage (V rms)</td>
+                                                        <td id="m-rms-va">120.0</td>
+                                                        <td id="m-rms-vb">120.0</td>
+                                                        <td id="m-rms-vc">120.0</td>
+                                                        <td>PF: <span id="m-rms-pf">0.95</span></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- D. METER THERMAL -->
+                                    <div id="ts-app-meter-thermal" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>RTD Channel</th>
+                                                        <th>Location</th>
+                                                        <th>Temp (°C)</th>
+                                                        <th>Status / Alarm</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>RTD 1</td>
+                                                        <td>Motor Bearing</td>
+                                                        <td id="m-therm-rtd1">42.8</td>
+                                                        <td id="m-therm-rtd1-stat">OK</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>RTD 2</td>
+                                                        <td>Stator Winding</td>
+                                                        <td id="m-therm-rtd2">65.2</td>
+                                                        <td id="m-therm-rtd2-stat">OK</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>RTD 3</td>
+                                                        <td>Ambient Air</td>
+                                                        <td id="m-therm-rtd3">25.0</td>
+                                                        <td id="m-therm-rtd3-stat">OK</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>RTD 4</td>
+                                                        <td>Other Auxiliary</td>
+                                                        <td id="m-therm-rtd4">30.0</td>
+                                                        <td id="m-therm-rtd4-stat">OK</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Thermal Load</td>
+                                                        <td>Line Overload</td>
+                                                        <td id="m-therm-line">18.5%</td>
+                                                        <td id="m-therm-line-stat">OK</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="thermal-trend-container" style="margin-top: 10px; text-align: center;">
+                                            <div style="font-size: 10px; font-weight: bold; margin-bottom: 4px; color: #cbd5e1;">Thermal Winding Temperature Trend (°C)</div>
+                                            <canvas id="thermal-trend-canvas" width="220" height="70" style="background-color: #0f172a; border-radius: 4px; border: 1px solid #1e293b; width: 100%; height: 70px;"></canvas>
+                                        </div>
+                                    </div>
+
+                                    <!-- E. METER DEMAND -->
+                                    <div id="ts-app-meter-demand" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Demand Type</th>
+                                                        <th>Phase A</th>
+                                                        <th>Phase B</th>
+                                                        <th>Phase C</th>
+                                                        <th>Neutral</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>Active Demand (A)</td>
+                                                        <td id="m-dem-ia">1.00</td>
+                                                        <td id="m-dem-ib">1.00</td>
+                                                        <td id="m-dem-ic">1.00</td>
+                                                        <td id="m-dem-ig">0.00</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Peak Demand (A)</td>
+                                                        <td id="m-dem-pia">1.82</td>
+                                                        <td id="m-dem-pib">1.80</td>
+                                                        <td id="m-dem-pic">1.84</td>
+                                                        <td id="m-dem-pig">0.45</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- F. METER ENERGY -->
+                                    <div id="ts-app-meter-energy" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Energy quantity</th>
+                                                        <th>Cumulative value</th>
+                                                        <th>Unit</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>Real Active Power (P)</td>
+                                                        <td id="m-nrg-p">0.342</td>
+                                                        <td>kW</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Reactive Power (Q)</td>
+                                                        <td id="m-nrg-q">0.112</td>
+                                                        <td>kVAR</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Forward Energy (MWh)</td>
+                                                        <td id="m-nrg-mwh">14.823</td>
+                                                        <td>MWh</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Lagging Energy (MVARh)</td>
+                                                        <td id="m-nrg-mvarh">4.512</td>
+                                                        <td>MVARh</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Power Factor (PF)</td>
+                                                        <td id="m-nrg-pf">0.95</td>
+                                                        <td>LEAD / LAG</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- G. METER MAX/MIN -->
+                                    <div id="ts-app-meter-maxmin" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Quantity</th>
+                                                        <th>Maximum Value</th>
+                                                        <th>Minimum Value</th>
+                                                        <th>Unit</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>Phase Current (Ia)</td>
+                                                        <td id="m-mm-iamax">8.50</td>
+                                                        <td id="m-mm-iamin">0.00</td>
+                                                        <td>A</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Phase Voltage (Va)</td>
+                                                        <td id="m-mm-vamax">145.0</td>
+                                                        <td id="m-mm-vamin">32.0</td>
+                                                        <td>V</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Frequency (Freq)</td>
+                                                        <td id="m-mm-fmax">62.80</td>
+                                                        <td id="m-mm-fmin">56.20</td>
+                                                        <td>Hz</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- H. METER ANALOG INPUTS -->
+                                    <div id="ts-app-meter-analog" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Analog Card Channel</th>
+                                                        <th>Description</th>
+                                                        <th>Value</th>
+                                                        <th>Range</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>Slot E AI1</td>
+                                                        <td>Aux Input current</td>
+                                                        <td>4.02 mA</td>
+                                                        <td>4-20 mA</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Slot E AI2</td>
+                                                        <td>DC transducer V</td>
+                                                        <td>1.52 V</td>
+                                                        <td>0-10 V</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- I. METER MATH VARIABLES -->
+                                    <div id="ts-app-meter-math" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Math Var</th>
+                                                        <th>Logical Expression</th>
+                                                        <th>Result State</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>MV01</td>
+                                                        <td>Ia &gt; 2.0 AND Va &lt; 100</td>
+                                                        <td id="m-math-mv1">FALSE</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>MV02</td>
+                                                        <td>Ig &gt; 1.0 OR I2 &gt; 1.5</td>
+                                                        <td id="m-math-mv2">FALSE</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>MV03</td>
+                                                        <td>AF1 AND 50PAF</td>
+                                                        <td id="m-math-mv3">FALSE</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- J. METER LIGHT INTENSITY -->
+                                    <div id="ts-app-meter-light" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>AF Lens</th>
+                                                        <th>Sensor Type</th>
+                                                        <th>Intensity (Lux)</th>
+                                                        <th>Trip Threshold</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>AF1</td>
+                                                        <td>Point sensor (Fiber)</td>
+                                                        <td id="m-light-af1">0</td>
+                                                        <td>1000 Lux</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>AF2</td>
+                                                        <td>Point sensor (Fiber)</td>
+                                                        <td id="m-light-af2">0</td>
+                                                        <td>1000 Lux</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>AF3</td>
+                                                        <td>Loop sensor (Fiber)</td>
+                                                        <td id="m-light-af3">0</td>
+                                                        <td>1000 Lux</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>AF4</td>
+                                                        <td>Loop sensor (Fiber)</td>
+                                                        <td id="m-light-af4">0</td>
+                                                        <td>1000 Lux</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                         </div>
+                                     </div>
+
+                                     <!-- J2. METER PHASOR DIAGRAM -->
+                                     <div id="ts-app-meter-phasor" class="ts-tab-content hidden">
+                                         <div class="phasor-container" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 10px;">
+                                             <svg id="phasor-svg" viewBox="-100 -100 200 200" style="width: 140px; height: 140px; background: #0f172a; border-radius: 50%; border: 1.5px solid #334155;">
+                                                 <circle cx="0" cy="0" r="90" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2"/>
+                                                 <circle cx="0" cy="0" r="60" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2"/>
+                                                 <circle cx="0" cy="0" r="30" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2"/>
+                                                 <line x1="-95" y1="0" x2="95" y2="0" stroke="#334155" stroke-width="1"/>
+                                                 <line x1="0" y1="-95" x2="0" y2="95" stroke="#334155" stroke-width="1"/>
+                                                 <g id="phasor-vectors"></g>
+                                             </svg>
+                                             <div class="phasor-legend" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 8px; font-weight: bold;">
+                                                 <div class="legend-item" style="display: flex; align-items: center; gap: 3px;"><span class="legend-color va" style="width: 7px; height: 7px; background-color: #ef4444; display: inline-block; border-radius: 50%;"></span> Va</div>
+                                                 <div class="legend-item" style="display: flex; align-items: center; gap: 3px;"><span class="legend-color vb" style="width: 7px; height: 7px; background-color: #3b82f6; display: inline-block; border-radius: 50%;"></span> Vb</div>
+                                                 <div class="legend-item" style="display: flex; align-items: center; gap: 3px;"><span class="legend-color vc" style="width: 7px; height: 7px; background-color: #10b981; display: inline-block; border-radius: 50%;"></span> Vc</div>
+                                                 <div class="legend-item" style="display: flex; align-items: center; gap: 3px;"><span class="legend-color ia" style="width: 7px; height: 7px; background-color: #fbbf24; display: inline-block; border-radius: 50%;"></span> Ia</div>
+                                                 <div class="legend-item" style="display: flex; align-items: center; gap: 3px;"><span class="legend-color ib" style="width: 7px; height: 7px; background-color: #a855f7; display: inline-block; border-radius: 50%;"></span> Ib</div>
+                                                 <div class="legend-item" style="display: flex; align-items: center; gap: 3px;"><span class="legend-color ic" style="width: 7px; height: 7px; background-color: #ec4899; display: inline-block; border-radius: 50%;"></span> Ic</div>
+                                             </div>
+                                         </div>
+                                     </div>
+
+                                     <!-- J3. METER SYNCHRONISM CHECK (25) -->
+                                     <div id="ts-app-meter-synccheck" class="ts-tab-content hidden">
+                                         <div class="synccheck-container" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 10px;">
+                                             <svg id="syncscope-svg" viewBox="-100 -100 200 200" style="width: 110px; height: 110px; background: #0f172a; border-radius: 50%; border: 1.5px solid #334155;">
+                                                 <circle cx="0" cy="0" r="90" fill="none" stroke="#334155" stroke-width="1.5"/>
+                                                 <line x1="0" y1="-95" x2="0" y2="-80" stroke="#ef4444" stroke-width="2.5"/>
+                                                 <path d="M -30.78 -84.56 A 90 90 0 0 1 30.78 -84.56" fill="none" stroke="#10b981" stroke-width="4" opacity="0.3"/>
+                                                 <text x="0" y="-65" fill="#64748b" font-size="8" font-weight="bold" text-anchor="middle">SYNC</text>
+                                                 <text x="-50" y="0" fill="#64748b" font-size="7" text-anchor="middle">SLOW</text>
+                                                 <text x="50" y="0" fill="#64748b" font-size="7" text-anchor="middle">FAST</text>
+                                                 <g id="syncscope-needle" transform="rotate(0)">
+                                                     <line x1="0" y1="0" x2="0" y2="-85" stroke="#fbbf24" stroke-width="2"/>
+                                                     <polygon points="0,-88 -4,-80 4,-80" fill="#fbbf24"/>
+                                                 </g>
+                                                 <circle cx="0" cy="0" r="4" fill="#fbbf24"/>
+                                             </svg>
+                                             <div class="synccheck-telemetry" style="font-size: 8px; color: #a7f3d0; margin-top: 6px; font-family: monospace; display: flex; flex-direction: column; align-items: center; gap: 2px;">
+                                                 <div>Vdiff: <span id="sync-vdiff">0.0</span> V | Ang: <span id="sync-angdiff">0.0</span>°</div>
+                                                 <div>Slip: <span id="sync-slip">0.00</span> Hz | Status: <strong id="sync-status" class="status-ok">SYNC OK</strong></div>
+                                             </div>
+                                         </div>
+                                     </div>
+
+                                    <!-- K. MONITOR BREAKER WEAR -->
+                                    <div id="ts-app-monitor-breaker" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <tbody>
+                                                    <tr>
+                                                        <td>Breaker Operations Counter</td>
+                                                        <td id="mon-brk-ops">142</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Accumulated Contact Wear</td>
+                                                        <td id="mon-brk-wear">1.2%</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Wear Formula</td>
+                                                        <td>I^2 * t</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Wear Alarm setpoint</td>
+                                                        <td>85.0%</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Contact state</td>
+                                                        <td id="mon-brk-state" class="status-ok">CLOSED (OK)</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- L. MONITOR BATTERY -->
+                                    <div id="ts-app-monitor-battery" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <tbody>
+                                                    <tr>
+                                                        <td>Substation DC Battery Voltage</td>
+                                                        <td id="mon-bat-v">125.0 V</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Nominal System Voltage</td>
+                                                        <td>125.0 Vdc</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Under-Voltage Alarm Limit</td>
+                                                        <td>110.0 Vdc</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Charger AC ripple voltage</td>
+                                                        <td>0.25 V rms</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Battery Charger Warning</td>
+                                                        <td class="status-ok">NORMAL (OK)</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- M. MONITOR RTD STATUS -->
+                                    <div id="ts-app-monitor-rtd" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>RTD Channel</th>
+                                                        <th>Resistance</th>
+                                                        <th>Condition</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>RTD 1 (Bearing)</td>
+                                                        <td>116.5 ohms</td>
+                                                        <td id="mon-rtd1-cond" class="status-ok">NORMAL</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>RTD 2 (Winding)</td>
+                                                        <td>125.2 ohms</td>
+                                                        <td id="mon-rtd2-cond" class="status-ok">NORMAL</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>RTD 3 (Ambient)</td>
+                                                        <td>109.8 ohms</td>
+                                                        <td id="mon-rtd3-cond" class="status-ok">NORMAL</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>RTD 4 (Other)</td>
+                                                        <td>111.4 ohms</td>
+                                                        <td id="mon-rtd4-cond" class="status-ok">NORMAL</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- N. REPORTS SER LOG -->
+                                    <div id="ts-app-reports-ser" class="ts-tab-content hidden">
+                                        <div class="events-log-container">
+                                            <div class="events-log-header">
+                                                <span>Timestamp</span>
+                                                <span>Event Description</span>
+                                                <span>State</span>
+                                            </div>
+                                            <div id="ts-events-log-list" class="events-log-list"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- O. REPORTS TRIP SUMMARY -->
+                                    <div id="ts-app-reports-summary" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <tbody>
+                                                    <tr>
+                                                        <td>Last Event Cause</td>
+                                                        <td id="rep-sum-cause">N/A</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Timestamp</td>
+                                                        <td id="rep-sum-time">N/A</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Faulted Phase</td>
+                                                        <td id="rep-sum-phase">N/A</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Fault Current (Max)</td>
+                                                        <td id="rep-sum-curr">0.0 A</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Fault Locator Distance</td>
+                                                        <td id="rep-sum-loc">N/A</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- P. REPORTS WAVEFORMS -->
+                                    <div id="ts-app-reports-waveforms" class="ts-tab-content hidden">
+                                        <div class="oscillography-container">
+                                            <div class="osc-header">
+                                                <span class="osc-title">Post-Fault Waveform</span>
+                                                <button id="btn-trigger-trigger" class="ts-action-btn small">Trigger Event</button>
+                                            </div>
+                                            <div class="osc-graph-wrapper">
+                                                <canvas id="osc-canvas" width="360" height="110"></canvas>
+                                            </div>
+                                            <div class="osc-footer">
+                                                <span>15-Cycle Record</span>
+                                                <span>Yellow = Volt, Blue = Current</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Q. CONTROL BREAKER CMD -->
+                                    <div id="ts-app-control-breaker" class="ts-tab-content hidden">
+                                        <div class="breaker-command-panel">
+                                            <p style="font-size: 11px; margin-bottom: 12px; color: var(--text-muted);">BREAKER CONTROL CONTACT OVERRIDES</p>
+                                            <div class="brk-cmd-buttons">
+                                                <button id="btn-ts-breaker-open" class="ts-action-btn danger">TRIP BREAKER (OPEN)</button>
+                                                <button id="btn-ts-breaker-close" class="ts-action-btn success">CLOSE BREAKER</button>
+                                            </div>
+                                            <div style="font-size: 10px; margin-top: 15px; color: var(--text-muted); line-height: 1.3;">
+                                                * Breaker closing is subject to Synchronism Check (25) angle and voltage limits.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- R. CONTROL OUTPUT CONTACTS -->
+                                    <div id="ts-app-control-outputs" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Output Contact</th>
+                                                        <th>Function</th>
+                                                        <th>Physical State</th>
+                                                        <th>Test Override</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>OUT101</td>
+                                                        <td>Relay TRIP contacts</td>
+                                                        <td id="ts-out101-state">DE-ENERGIZED</td>
+                                                        <td><button class="ts-action-btn small btn-test-out" data-output="out101">Pulse</button></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>OUT102</td>
+                                                        <td>Relay CLOSE contacts</td>
+                                                        <td id="ts-out102-state">DE-ENERGIZED</td>
+                                                        <td><button class="ts-action-btn small btn-test-out" data-output="out102">Pulse</button></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>OUT103</td>
+                                                        <td>System ALARM Contact</td>
+                                                        <td id="ts-out103-state">DE-ENERGIZED</td>
+                                                        <td><button class="ts-action-btn small btn-test-out" data-output="out103">Pulse</button></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- S. CONTROL LOCAL BITS -->
+                                    <div id="ts-app-control-localbits" class="ts-tab-content hidden">
+                                        <div class="local-bits-grid">
+                                            <div class="bit-item">
+                                                <span class="bit-name">LB01 (Superv Switch)</span>
+                                                <button class="ts-toggle-btn lb-btn" id="btn-lb01">OFF</button>
+                                            </div>
+                                            <div class="bit-item">
+                                                <span class="bit-name">LB02 (Recloser Enable)</span>
+                                                <button class="ts-toggle-btn lb-btn" id="btn-lb02">OFF</button>
+                                            </div>
+                                            <div class="bit-item">
+                                                <span class="bit-name">LB03 (Sync Bypass)</span>
+                                                <button class="ts-toggle-btn lb-btn" id="btn-lb03">OFF</button>
+                                            </div>
+                                            <div class="bit-item">
+                                                <span class="bit-name">LB04 (Arc-Flash Mute)</span>
+                                                <button class="ts-toggle-btn lb-btn" id="btn-lb04">OFF</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- T. SETTINGS GROUP -->
+                                    <div id="ts-app-settings-group" class="ts-tab-content hidden">
+                                        <div class="settings-form-wrapper scrollable-quickset">
+                                            <div class="group-select-row">
+                                                <label for="ts-settings-group-select">Settings Group:</label>
+                                                <select id="ts-settings-group-select">
+                                                    <option value="1">Group 1 (Active)</option>
+                                                    <option value="2">Group 2</option>
+                                                    <option value="3">Group 3</option>
+                                                    <option value="4">Group 4</option>
+                                                </select>
+                                            </div>
+                                            <div class="settings-group">
+                                                <div class="setting-field"><label for="ts-set-50p1p">50P1P Pickup (A):</label><input type="number" id="ts-set-50p1p" step="0.1" value="5.0"></div>
+                                                <div class="setting-field"><label for="ts-set-51p1p">51P1P Pickup (A):</label><input type="number" id="ts-set-51p1p" step="0.1" value="2.0"></div>
+                                                <div class="setting-field"><label for="ts-set-51p1td">51P1TD Time Dial:</label><input type="number" id="ts-set-51p1td" step="0.05" value="1.0"></div>
+                                                <div class="setting-field"><label for="ts-set-50g1p">50G1P Pickup (A):</label><input type="number" id="ts-set-50g1p" step="0.1" value="3.0"></div>
+                                                <div class="setting-field"><label for="ts-set-50q1p">50Q1P NegSeq (A):</label><input type="number" id="ts-set-50q1p" step="0.1" value="2.0"></div>
+                                                <div class="setting-field"><label for="ts-set-27p1p">27P1P UVoltage (V):</label><input type="number" id="ts-set-27p1p" step="1" value="90"></div>
+                                                <div class="setting-field"><label for="ts-set-59p1p">59P1P OVoltage (V):</label><input type="number" id="ts-set-59p1p" step="1" value="135"></div>
+                                                <div class="setting-field"><label for="ts-set-81u1p">81U1P UFreq (Hz):</label><input type="number" id="ts-set-81u1p" step="0.1" value="57.5"></div>
+                                            </div>
+                                            <button id="btn-ts-save-active" class="ts-action-btn">Save Active Profile</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- U. SETTINGS GLOBAL -->
+                                    <div id="ts-app-settings-global" class="ts-tab-content hidden">
+                                        <div class="settings-form-wrapper">
+                                            <div class="settings-group">
+                                                <h4>Global Ratios & Rotation</h4>
+                                                <div class="setting-field"><label for="ts-set-ctr">CTR Current Ratio:</label><input type="number" id="ts-set-ctr" value="1000"></div>
+                                                <div class="setting-field"><label for="ts-set-ctrn">CTRN Neutral Ratio:</label><input type="number" id="ts-set-ctrn" value="1000"></div>
+                                                <div class="setting-field"><label for="ts-set-ptr">PTR Potential Ratio:</label><input type="number" id="ts-set-ptr" value="120"></div>
+                                                <div class="setting-field"><label for="ts-set-pts">PTS Sync Ratio:</label><input type="number" id="ts-set-pts" value="120"></div>
+                                                <div class="setting-field">
+                                                    <label for="ts-set-conn">Connection Type:</label>
+                                                    <select id="ts-set-conn"><option value="WYE">WYE (4-Wire)</option><option value="DELTA">DELTA (3-Wire)</option></select>
+                                                </div>
+                                                <div class="setting-field">
+                                                    <label for="ts-set-rot">Phase Rotation:</label>
+                                                    <select id="ts-set-rot"><option value="ABC">ABC (Forward)</option><option value="ACB">ACB (Reverse)</option></select>
+                                                </div>
+                                            </div>
+                                            <button id="btn-ts-save-global" class="ts-action-btn">Save Global Settings</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- V. SETTINGS PORT -->
+                                    <div id="ts-app-settings-port" class="ts-tab-content hidden">
+                                        <div class="settings-form-wrapper">
+                                            <div class="settings-group">
+                                                <h4>Modbus & DNP3 Settings</h4>
+                                                <div class="setting-field"><label for="ts-set-modbus-id">Modbus Slave ID:</label><input type="number" id="ts-set-modbus-id" value="1" min="1" max="247"></div>
+                                                <div class="setting-field"><label for="ts-set-dnp-addr">DNP3 Outstation Addr:</label><input type="number" id="ts-set-dnp-addr" value="1"></div>
+                                                <div class="setting-field">
+                                                    <label for="ts-set-baud">Serial Baud Rate:</label>
+                                                    <select id="ts-set-baud"><option value="9600">9600 bps</option><option value="19200">19200 bps</option><option value="38400">38400 bps</option></select>
+                                                </div>
+                                            </div>
+                                            <button id="btn-ts-save-port" class="ts-action-btn">Save Port Settings</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- W. DEVICE INFO STATUS -->
+                                    <div id="ts-app-deviceinfo-status" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <tbody>
+                                                    <tr>
+                                                        <td>Relay Model Type</td>
+                                                        <td>SEL-751-A</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Internal Ambient Temperature</td>
+                                                        <td>35.8 °C (PASS)</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Self-Test Diagnostic Code</td>
+                                                        <td>00000 (NORMAL)</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Relay State</td>
+                                                        <td class="status-ok">ENABLED (OK)</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Language Configuration</td>
+                                                        <td id="ts-status-lang">ENGLISH</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- X. DEVICE INFO ARC FLASH -->
+                                    <div id="ts-app-deviceinfo-arcflash" class="ts-tab-content hidden">
+                                        <div class="touch-table-wrapper">
+                                            <table class="meter-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Optical sensor</th>
+                                                        <th>Fiber connection</th>
+                                                        <th>Light state</th>
+                                                        <th>Alarm override</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>AF1</td>
+                                                        <td>Point sensor (connected)</td>
+                                                        <td id="ts-af1-light">DARK</td>
+                                                        <td>NORMAL</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>AF2</td>
+                                                        <td>Point sensor (connected)</td>
+                                                        <td id="ts-af2-light">DARK</td>
+                                                        <td>NORMAL</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>AF3</td>
+                                                        <td>Loop sensor (connected)</td>
+                                                        <td id="ts-af3-light">DARK</td>
+                                                        <td>NORMAL</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>AF4</td>
+                                                        <td>Loop sensor (connected)</td>
+                                                        <td id="ts-af4-light">DARK</td>
+                                                        <td>NORMAL</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- Y. DEVICE INFO MESSAGES (TRIPS & DIAGS) -->
+                                    <div id="ts-app-deviceinfo-messages" class="ts-tab-content hidden">
+                                        <div class="warning-log-container">
+                                            <p style="font-size: 11px; margin-bottom: 8px; font-weight: bold; color: var(--text-muted);">ACTIVE ALARMS & DIAGNOSTICS</p>
+                                            <ul id="ts-warning-list" class="warning-list-ul">
+                                                <li class="warning-li-ok">No active warnings or failures. Relay healthy.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <!-- Z. ACCESS LEVEL LOGIN/LOGOUT -->
+                                    <div id="ts-screen-access" class="ts-tab-content hidden">
+                                        <div class="access-form-wrapper">
+                                            <div class="access-status-row">
+                                                <span>Active HMI Access Level:</span>
+                                                <strong id="ts-access-lbl" class="status-ok">ACC (Level 1)</strong>
+                                            </div>
+                                            
+                                            <div id="ts-login-box" class="login-box-wrapper">
+                                                <p style="font-size: 11px; margin-bottom: 8px; color: var(--text-muted);">Enter Password for Level 2 (2AC):</p>
+                                                <input type="password" id="ts-pwd-input" placeholder="Password..." style="margin-bottom: 10px; padding: 6px; border-radius: 4px; border: 1px solid #475569; background: #0f172a; color: #fff;">
+                                                <div class="login-keypad-row">
+                                                    <button id="btn-ts-login-submit" class="ts-action-btn">Login</button>
+                                                </div>
+                                            </div>
+                                            
+                                            <button id="btn-ts-logout" class="ts-action-btn danger hidden">LOGOUT ACCESS LEVEL 2</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="touch-sidebar">
+                                    <button class="ts-side-btn active" id="btn-ts-home" title="Home Screen">
+                                        <svg class="icon" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                                    </button>
+                                    <button class="ts-side-btn" id="btn-ts-back" title="Back">
+                                        <svg class="icon" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                                    </button>
+                                    <button class="ts-side-btn" id="btn-ts-up" title="Page Up">
+                                        <svg class="icon" viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
+                                    </button>
+                                    <button class="ts-side-btn" id="btn-ts-down" title="Page Down">
+                                        <svg class="icon" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+                                    </button>
+                                    <button class="ts-side-btn" id="btn-ts-trigger" title="Trigger Event">
+                                        <svg class="icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                                    </button>
+                                    <button class="ts-side-btn" id="btn-ts-reset" title="Reset Accumulators">
+                                        <svg class="icon" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                                    </button>
+                            </div>
+                        </div>
+                    </div>
+
+                        <!-- NAVIGATION KEYPAD (Exactly matching physical panel geometry) -->
+                        <div class="physical-keypad-panel">
+                            <button id="btn-key-esc" class="keypad-square-btn" title="Escape (ESC): Go back or exit menus on the character LCD screen">ESC</button>
+                            
+                            <div class="keypad-arrows-cluster">
+                                <button id="btn-key-left" class="keypad-arrow-btn left" title="Left Arrow: Scroll or navigate left in the character LCD screen menus">◀</button>
+                                <div class="vertical-arrows-bracket">
+                                    <button id="btn-key-up" class="keypad-arrow-btn up" title="Up Arrow: Scroll or navigate up in the character LCD screen menus">▲</button>
+                                    <button id="btn-key-down" class="keypad-arrow-btn down" title="Down Arrow: Scroll or navigate down in the character LCD screen menus">▼</button>
+                                </div>
+                                <button id="btn-key-right" class="keypad-arrow-btn right" title="Right Arrow: Scroll or navigate right in the character LCD screen menus">▶</button>
+                            </div>
+                            
+                            <button id="btn-key-ent" class="keypad-square-btn enter-btn" title="Enter (ENT): Select or confirm settings on the character LCD screen">
+                                <span class="ent-arrow">↵</span>
+                                <span class="ent-text">ENT</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TARGET LED LIST AND OPERATOR PANEL (Side-by-side or stacked correctly) -->
+                    <div class="bezel-lower-panel">
+                        <!-- TARGET TARGETS (Left Column) -->
+                        <div class="bezel-led-column">
+                            <div class="led-target-item">
+                                <div id="led-en" class="led-indicator led-green active"></div>
+                                <span class="led-target-lbl">ENABLED</span>
+                            </div>
+                            <div class="led-target-item">
+                                <div id="led-trip" class="led-indicator led-red"></div>
+                                <span class="led-target-lbl">TRIP</span>
+                            </div>
+                            <div class="led-target-item">
+                                <div id="led-t1" class="led-indicator led-red"></div>
+                                <span class="led-target-lbl">INST OC</span>
+                            </div>
+                            <div class="led-target-item">
+                                <div id="led-t2" class="led-indicator led-red"></div>
+                                <span class="led-target-lbl">PHASE OC</span>
+                            </div>
+                            <div class="led-target-item">
+                                <div id="led-t3" class="led-indicator led-red"></div>
+                                <span class="led-target-lbl">GND/NEU OC</span>
+                            </div>
+                            <div class="led-target-item">
+                                <div id="led-t4" class="led-indicator led-red"></div>
+                                <span class="led-target-lbl">NEG SEQ OC</span>
+                            </div>
+                            <div class="led-target-item">
+                                <div id="led-t5" class="led-indicator led-red"></div>
+                                <span class="led-target-lbl">O/U FREQ</span>
+                            </div>
+                            <div class="led-target-item">
+                                <div id="led-t6" class="led-indicator led-red"></div>
+                                <span class="led-target-lbl">BRKR FAIL</span>
+                            </div>
+                        </div>
+
+                        <!-- 2 Columns of White Operator Cards -->
+                        <div class="bezel-operator-matrix">
+                            <!-- Row 1 -->
+                            <div class="op-card" title="AUX 1 Pushbutton: Configurable auxiliary switch 1">
+                                <button id="btn-op-aux1" class="op-card-btn" title="AUX 1 Pushbutton: Configurable auxiliary switch 1"></button>
+                                <div class="op-card-leds">
+                                    <div id="led-aux1-top" class="led-indicator led-green op-small-led"></div>
+                                    <div id="led-aux1-bot" class="led-indicator led-green op-small-led"></div>
+                                </div>
+                                <div class="op-card-lbl">AUX 1</div>
+                            </div>
+                            <div class="op-card" title="AUX Pushbutton: Configurable auxiliary breaker control switch">
+                                <button id="btn-op-aux" class="op-card-btn" title="AUX Pushbutton: Configurable auxiliary breaker control switch"></button>
+                                <div class="op-card-leds">
+                                    <div id="led-aux-top" class="led-indicator led-green op-small-led"></div>
+                                    <div id="led-aux-bot" class="led-indicator led-green op-small-led"></div>
+                                </div>
+                                <div class="op-card-lbl">AUX</div>
+                            </div>
+
+                            <!-- Row 2 -->
+                            <div class="op-card" title="AUX 2 Pushbutton: Configurable auxiliary switch 2">
+                                <button id="btn-op-aux2" class="op-card-btn" title="AUX 2 Pushbutton: Configurable auxiliary switch 2"></button>
+                                <div class="op-card-leds">
+                                    <div id="led-aux2-top" class="led-indicator led-green op-small-led"></div>
+                                    <div id="led-aux2-bot" class="led-indicator led-green op-small-led"></div>
+                                </div>
+                                <div class="op-card-lbl">AUX 2</div>
+                            </div>
+                            <div class="op-card" title="LOCK Pushbutton: Lock or unlock the breaker CLOSE/TRIP buttons">
+                                <button id="btn-op-lock" class="op-card-btn" title="LOCK Pushbutton: Lock or unlock the breaker CLOSE/TRIP buttons"></button>
+                                <div class="op-card-leds">
+                                    <div id="led-lock-top" class="led-indicator led-green op-small-led"></div>
+                                    <div id="led-lock-bot" class="led-indicator led-green op-small-led"></div>
+                                </div>
+                                <div class="op-card-lbl multiline">
+                                    <span class="sub">ENABLED</span>
+                                    <span class="main">LOCK</span>
+                                    <span class="sub">DISABLED</span>
+                                </div>
+                            </div>
+
+                            <!-- Row 3 -->
+                            <div class="op-card" title="AUX 3 Pushbutton: Configurable auxiliary switch 3">
+                                <button id="btn-op-aux3" class="op-card-btn" title="AUX 3 Pushbutton: Configurable auxiliary switch 3"></button>
+                                <div class="op-card-leds">
+                                    <div id="led-aux3-top" class="led-indicator led-green op-small-led"></div>
+                                    <div id="led-aux3-bot" class="led-indicator led-green op-small-led"></div>
+                                </div>
+                                <div class="op-card-lbl">AUX 3</div>
+                            </div>
+                            <div class="op-card" title="CLOSE Pushbutton: Manually close the circuit breaker (energize load)">
+                                <button id="btn-op-close" class="op-card-btn" title="CLOSE Pushbutton: Manually close the circuit breaker (energize load)"></button>
+                                <div class="op-card-leds">
+                                    <div id="led-close-top" class="led-indicator led-green op-small-led"></div>
+                                    <div id="led-close-bot" class="led-indicator led-red op-small-led active"></div>
+                                </div>
+                                <div class="op-card-lbl multiline">
+                                    <span class="sub">BLOCK CLOSE</span>
+                                    <span class="main">CLOSE</span>
+                                    <span class="sub">BREAKER CLOSED</span>
+                                </div>
+                            </div>
+
+                            <!-- Row 4 -->
+                            <div class="op-card" title="AUX 4 Pushbutton: Configurable auxiliary switch 4">
+                                <button id="btn-op-aux4" class="op-card-btn" title="AUX 4 Pushbutton: Configurable auxiliary switch 4"></button>
+                                <div class="op-card-leds">
+                                    <div id="led-aux4-top" class="led-indicator led-green op-small-led"></div>
+                                    <div id="led-aux4-bot" class="led-indicator led-green op-small-led"></div>
+                                </div>
+                                <div class="op-card-lbl">AUX 4</div>
+                            </div>
+                            <div class="op-card" title="TRIP Pushbutton: Manually trip the circuit breaker (de-energize load)">
+                                <button id="btn-op-trip" class="op-card-btn" title="TRIP Pushbutton: Manually trip the circuit breaker (de-energize load)"></button>
+                                <div class="op-card-leds">
+                                    <div id="led-trip-top" class="led-indicator led-green op-small-led"></div>
+                                    <div id="led-trip-bot" class="led-indicator led-green op-small-led"></div>
+                                </div>
+                                <div class="op-card-lbl multiline">
+                                    <span class="sub">&nbsp;</span>
+                                    <span class="main">TRIP</span>
+                                    <span class="sub">BREAKER OPEN</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RESET TARGET BUTTON & DB9 PORT -->
+                    <div class="bezel-footer">
+                        <div class="target-reset-section" style="display: flex; gap: 8px;">
+                            <button id="btn-target-reset" class="target-reset-square-btn">
+                                <span>TARGET</span>
+                                <span>RESET</span>
+                            </button>
+                            <button id="btn-physical-home" class="target-reset-square-btn hidden" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 8px;" title="HMI Home Screen">
+                                <svg style="width: 24px; height: 24px; fill: white;" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                            </button>
+                        </div>
+                        
+                        <div class="label-sliders-mock-lines">
+                            <div class="slider-mock-line"></div>
+                            <div class="slider-mock-line"></div>
+                            <div class="slider-mock-line"></div>
+                        </div>
+
+                        <div class="db9-port-container">
+                            <div class="db9-connector">
+                                <div class="db9-metal-plate">
+                                    <div class="db9-screw left"></div>
+                                    <div class="db9-housing">
+                                        <div class="db9-pins-row top">
+                                            <div class="db9-hole"></div>
+                                            <div class="db9-hole"></div>
+                                            <div class="db9-hole"></div>
+                                            <div class="db9-hole"></div>
+                                            <div class="db9-hole"></div>
+                                        </div>
+                                        <div class="db9-pins-row bot">
+                                            <div class="db9-hole"></div>
+                                            <div class="db9-hole"></div>
+                                            <div class="db9-hole"></div>
+                                            <div class="db9-hole"></div>
+                                        </div>
+                                    </div>
+                                    <div class="db9-screw right"></div>
+                                </div>
+                            </div>
+                            <span class="db9-label">PORT F</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: DIGITAL TWIN CONTROL ROOM -->
+            <section class="simulation-panel">
+                <div class="sim-card">
+                    <!-- Tab Headers for Control Room -->
+                    <div class="control-room-tabs">
+                        <button id="btn-tab-injector" class="cr-tab-btn active">Grid Injector</button>
+                        <button id="btn-tab-terminal" class="cr-tab-btn">ASCII Terminal</button>
+                        <button id="btn-tab-quickset" class="cr-tab-btn">QuickSet Logic</button>
+                        <button id="btn-tab-acselerator" class="cr-tab-btn">AcSELerator Connect</button>
+                        <button id="btn-tab-testset" class="cr-tab-btn">Virtual Test Set</button>
+                        <button id="btn-tab-modbus" class="cr-tab-btn">SCADA Telemetry</button>
+                        <button id="btn-tab-practice" class="cr-tab-btn blink-tab">Practice Arena</button>
+                    </div>
+
+                    <!-- TAB 1: Grid Injector -->
+                    <div id="tab-content-injector" class="cr-tab-content-block">
+                        <div class="preset-section">
+                            <h3>Fault / Event Presets</h3>
+                            <div class="preset-buttons">
+                                <button class="preset-btn normal-load" id="preset-normal" title="Normal Load (Balanced currents and nominal voltage)">Normal Load</button>
+                                <button class="preset-btn warning-load" id="preset-unbalance" title="Phase Unbalance (Unbalanced currents)">Phase Unbalance</button>
+                                <button class="preset-btn fault-btn" id="preset-ag" title="A-G Ground Fault (High Ia phase current, near zero Va voltage)">A-G Ground Fault</button>
+                                <button class="preset-btn fault-btn" id="preset-bc" title="B-C Phase-Phase Fault (High Ib and Ic currents, zero Vbc voltage)">B-C Phase-Phase</button>
+                                <button class="preset-btn fault-btn" id="preset-3p" title="3-Phase Fault (High symmetric currents on all phases, low voltage)">3-Phase Fault</button>
+                                <button class="preset-btn arc-flash" id="preset-arc" title="Arc Flash Event (High current with light sensor activation simulation)">Arc Flash Event</button>
+                                <button class="preset-btn freq-anomaly" id="preset-freq-under" title="Underfrequency Event (System frequency dropped to 58.5 Hz)">Underfrequency</button>
+                                <button class="preset-btn freq-anomaly" id="preset-volt-over" title="Overvoltage Event (Symmetric overvoltage on all phases)">Overvoltage (59P)</button>
+                                <button class="preset-btn normal-load" id="preset-custom" title="Apply your custom saved slider levels" style="border-color: #0284c7; color: #0284c7; display: none;">Custom Preset</button>
+                                <button class="preset-btn" id="btn-save-custom-preset" title="Save current slider values as your custom preset" style="border-color: #3b82f6; color: #3b82f6; background-color: rgba(59, 130, 246, 0.05);">💾 Save Sliders</button>
+                            </div>
+                        </div>
+
+                        <div class="sliders-section">
+                            <h3>Secondary Injected Currents</h3>
+                            <div class="control-row">
+                                <label>Phase A Current (Ia): <span id="val-ia">1.0</span> A</label>
+                                <input type="range" id="input-ia" min="0" max="15" step="0.1" value="1.0" class="slider-ia">
+                            </div>
+                            <div class="control-row">
+                                <label>Phase B Current (Ib): <span id="val-ib">1.0</span> A</label>
+                                <input type="range" id="input-ib" min="0" max="15" step="0.1" value="1.0" class="slider-ib">
+                            </div>
+                            <div class="control-row">
+                                <label>Phase C Current (Ic): <span id="val-ic">1.0</span> A</label>
+                                <input type="range" id="input-ic" min="0" max="15" step="0.1" value="1.0" class="slider-ic">
+                            </div>
+                            <div class="control-row">
+                                <label>Neutral Current (Ig): <span id="val-ig">0.0</span> A</label>
+                                <input type="range" id="input-ig" min="0" max="10" step="0.1" value="0.0" class="slider-ig">
+                            </div>
+
+                            <h3>Secondary Injected Voltages</h3>
+                            <div class="control-row">
+                                <label>Phase A Voltage (Va): <span id="val-va">120</span> V</label>
+                                <input type="range" id="input-va" min="0" max="180" step="1" value="120" class="slider-va">
+                            </div>
+                            <div class="control-row">
+                                <label>Phase B Voltage (Vb): <span id="val-vb">120</span> V</label>
+                                <input type="range" id="input-vb" min="0" max="180" step="1" value="120" class="slider-vb">
+                            </div>
+                            <div class="control-row">
+                                <label>Phase C Voltage (Vc): <span id="val-vc">120</span> V</label>
+                                <input type="range" id="input-vc" min="0" max="180" step="1" value="120" class="slider-vc">
+                            </div>
+                            <div class="control-row">
+                                <label>Line Sync Voltage (Vs): <span id="val-vs">120</span> V</label>
+                                <input type="range" id="input-vs" min="0" max="180" step="1" value="120" class="slider-vs">
+                            </div>
+
+                            <h3>Substation Ratios & Connections</h3>
+                            <div class="control-row">
+                                <label>Phase CT Ratio (CTR): <span id="val-ctr">1000</span></label>
+                                <input type="range" id="input-ctr" min="1" max="10000" step="50" value="1000" class="slider-ctr">
+                            </div>
+                            <div class="control-row">
+                                <label>Neutral CT Ratio (CTRN): <span id="val-ctrn">1000</span></label>
+                                <input type="range" id="input-ctrn" min="1" max="10000" step="50" value="1000" class="slider-ctrn">
+                            </div>
+                            <div class="control-row">
+                                <label>Phase VT Ratio (PTR): <span id="val-ptr">120</span></label>
+                                <input type="range" id="input-ptr" min="1" max="5000" step="10" value="120" class="slider-ptr">
+                            </div>
+                            <div class="control-row">
+                                <label>Sync VT Ratio (PTS): <span id="val-pts">120</span></label>
+                                <input type="range" id="input-pts" min="1" max="5000" step="10" value="120" class="slider-pts">
+                            </div>
+                            <div class="control-row">
+                                <label>Connection Type:</label>
+                                <select id="input-conn-volt" class="select-field" style="width: 100%; padding: 8px; border-radius: 6px; background: #0f172a; border: 1px solid #334155; color: #fff;">
+                                    <option value="WYE">Wye (4-Wire)</option>
+                                    <option value="DELTA">Delta (3-Wire)</option>
+                                </select>
+                            </div>
+                            <div class="control-row">
+                                <label>Phase Rotation Sequence:</label>
+                                <select id="input-ph-rot" class="select-field" style="width: 100%; padding: 8px; border-radius: 6px; background: #0f172a; border: 1px solid #334155; color: #fff;">
+                                    <option value="ABC">ABC (Forward)</option>
+                                    <option value="ACB">ACB (Reverse)</option>
+                                </select>
+                            </div>
+
+                            <h3>Advanced RTD & Diagnostic Faults</h3>
+                            <div class="control-row">
+                                <label>Ambient Temp (RTD 3): <span id="val-temp-amb">25.0</span> °C</label>
+                                <input type="range" id="input-temp-amb" min="-20" max="80" step="1" value="25" class="slider-temp">
+                            </div>
+                            <div class="control-row">
+                                <label>Other Temp (RTD 4): <span id="val-temp-oth">30.0</span> °C</label>
+                                <input type="range" id="input-temp-oth" min="-20" max="120" step="1" value="30" class="slider-temp">
+                            </div>
+                            <div class="control-row">
+                                <label>RTD Sensor Fault Status:</label>
+                                <select id="input-rtd-fault" class="select-field" style="width: 100%; padding: 8px; border-radius: 6px; background: #0f172a; border: 1px solid #334155; color: #fff;">
+                                    <option value="NORMAL">Normal Operation</option>
+                                    <option value="OPEN">Sensor Open Circuit</option>
+                                    <option value="SHORT">Sensor Short Circuit</option>
+                                </select>
+                            </div>
+                            <div class="control-row" style="margin-bottom: 20px;">
+                                <label>Local/Remote Switch Mode:</label>
+                                <select id="input-lr-switch" class="select-field" style="width: 100%; padding: 8px; border-radius: 6px; background: #0f172a; border: 1px solid #334155; color: #fff;">
+                                    <option value="LOCAL">Local Switch Mode</option>
+                                    <option value="REMOTE">Remote Switch Mode</option>
+                                </select>
+                            </div>
+                            <div class="control-row" style="margin-bottom: 20px;">
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="checkbox" id="input-ct-polarity-mismatch" style="width: 16px; height: 16px;">
+                                    <span>Inject CT Polarity Mismatch</span>
+                                </label>
+                            </div>
+
+                            <h3>System Parameters & RTDs</h3>
+                            <div class="control-row">
+                                <label>System Frequency: <span id="val-freq">60.0</span> Hz</label>
+                                <input type="range" id="input-freq" min="45" max="65" step="0.1" value="60.0" class="slider-freq">
+                            </div>
+                            <div class="control-row">
+                                <label>Sync Phase Angle: <span id="val-sync-ang">0.0</span> °</label>
+                                <input type="range" id="input-sync-ang" min="-180" max="180" step="1" value="0" class="slider-sync">
+                            </div>
+                            <div class="control-row">
+                                <label>Bearing Temperature (RTD 1): <span id="val-temp-brg">42.8</span> °C</label>
+                                <input type="range" id="input-temp-brg" min="20" max="120" step="1" value="43" class="slider-temp">
+                            </div>
+                            <div class="control-row">
+                                <label>Winding Temperature (RTD 2): <span id="val-temp-wdg">65.2</span> °C</label>
+                                <input type="range" id="input-temp-wdg" min="20" max="140" step="1" value="65" class="slider-temp">
+                            </div>
+                            <div class="control-row">
+                                <label>DC Station Battery: <span id="val-dc-bat">125.0</span> V</label>
+                                <input type="range" id="input-dc-bat" min="20" max="280" step="1" value="125" class="slider-bat">
+                            </div>
+
+                            <div class="arc-flash-options">
+                                <label style="font-size: 11px; color: var(--text-muted);">Arc-Flash Lens Input Sensors:</label>
+                                <div class="arc-sensor-grid">
+                                    <label><input type="checkbox" id="chk-af1"> AF1</label>
+                                    <label><input type="checkbox" id="chk-af2"> AF2</label>
+                                    <label><input type="checkbox" id="chk-af3"> AF3</label>
+                                    <label><input type="checkbox" id="chk-af4"> AF4</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="aux-sim-options">
+                            <h3>Waveform Harmonics Distortion</h3>
+                            <div class="control-row">
+                                <label>3rd Harmonic Amplitude: <span id="val-harmonic3">0.0</span>%</label>
+                                <input type="range" id="input-harmonic3" min="0" max="35" step="1" value="0">
+                            </div>
+                            <div class="control-row" style="margin-bottom: 12px;">
+                                <label>5th Harmonic Amplitude: <span id="val-harmonic5">0.0</span>%</label>
+                                <input type="range" id="input-harmonic5" min="0" max="35" step="1" value="0">
+                            </div>
+
+                            <h3>Diagnostics & Mock Failures</h3>
+                            <div class="aux-toggles" style="margin-bottom: 12px;">
+                                <button id="btn-mock-ram-fail" class="aux-btn danger">Mock RAM Failure</button>
+                                <button id="btn-mock-ad-fail" class="aux-btn danger">Mock A/D Failure</button>
+                                <button id="btn-export-comtrade" class="aux-btn" style="background-color: #059669; border-color: #059669; color: white;">Export COMTRADE Waveform</button>
+                            </div>
+
+                            <h3>Auxiliary Simulation Control</h3>
+                            <div class="aux-toggles">
+                                <button id="btn-toggle-bf" class="aux-btn">Force Breaker Failure (50BF)</button>
+                                <button id="btn-toggle-lop" class="aux-btn">Loss of Potential (LOP)</button>
+                                <button id="btn-clear-ser" class="aux-btn danger">Clear SER Logs</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: ASCII Terminal Simulator -->
+                    <div id="tab-content-terminal" class="cr-tab-content-block hidden">
+                        <div class="terminal-container">
+                            <div class="terminal-welcome" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                                <span>
+                                    SEL-751 serial ASCII interface connected to Port F.<br>
+                                    Type <span class="term-highlight">HELP</span> for a list of available command strings.
+                                </span>
+                                <button id="btn-power-cycle" class="ts-action-btn" style="margin: 0; background-color: #f59e0b; width: auto; padding: 4px 8px; font-size: 11px;">Power Cycle</button>
+                            </div>
+                            <div id="terminal-history" class="terminal-history"></div>
+                            <div class="terminal-input-row">
+                                <span class="terminal-prompt">=>></span>
+                                <input type="text" id="terminal-cmd-input" placeholder="Type command..." autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: QuickSet Logic Builder -->
+                    <div id="tab-content-quickset" class="cr-tab-content-block hidden">
+                        <div class="quickset-wrapper">
+                            <div class="quickset-header">
+                                <h3>QuickSet Settings Editor</h3>
+                                <p>Manage active logic gates and protection limits of your digital twin.</p>
+                            </div>
+                            <div class="settings-form-wrapper scrollable-quickset">
+                                <div class="group-select-row">
+                                    <label for="settings-group-select">Settings Group:</label>
+                                    <select id="settings-group-select">
+                                        <option value="1">Group 1 (Active)</option>
+                                        <option value="2">Group 2</option>
+                                        <option value="3">Group 3</option>
+                                        <option value="4">Group 4</option>
+                                    </select>
+                                </div>
+
+                                <!-- Accordion Category 1: Protection Elements -->
+                                <div class="settings-group">
+                                    <h4>Phase Overcurrent Elements (50P/51P)</h4>
+                                    <div class="setting-field"><label for="set-50p1p">50P1P Phase Inst Level 1 (A):</label><input type="number" id="set-50p1p" step="0.1" value="5.0"></div>
+                                    <div class="setting-field"><label for="set-50p2p">50P2P Phase Inst Level 2 (A):</label><input type="number" id="set-50p2p" step="0.1" value="8.0"></div>
+                                    <div class="setting-field"><label for="set-50p3p">50P3P Phase Inst Level 3 (A):</label><input type="number" id="set-50p3p" step="0.1" value="10.0"></div>
+                                    <div class="setting-field"><label for="set-50p4p">50P4P Phase Inst Level 4 (A):</label><input type="number" id="set-50p4p" step="0.1" value="12.0"></div>
+                                    <div class="setting-field"><label for="set-51p1p">51P1P Phase Time Overcurrent (A):</label><input type="number" id="set-51p1p" step="0.1" value="2.0"></div>
+                                    <div class="setting-field"><label for="set-51p1td">51P1TD Phase Time Dial (U3 Curve):</label><input type="number" id="set-51p1td" step="0.05" value="1.0"></div>
+                                </div>
+
+                                <!-- Accordion Category 2: Neutral/Ground Elements -->
+                                <div class="settings-group">
+                                    <h4>Ground & Neutral Overcurrent (50G/51G/50N)</h4>
+                                    <div class="setting-field"><label for="set-50g1p">50G1P Ground Inst Level 1 (A):</label><input type="number" id="set-50g1p" step="0.1" value="3.0"></div>
+                                    <div class="setting-field"><label for="set-50g2p">50G2P Ground Inst Level 2 (A):</label><input type="number" id="set-50g2p" step="0.1" value="5.0"></div>
+                                    <div class="setting-field"><label for="set-51g1p">51G1P Ground Time Overcurrent (A):</label><input type="number" id="set-51g1p" step="0.1" value="1.5"></div>
+                                    <div class="setting-field"><label for="set-51g1td">51G1TD Ground Time Dial (U3 Curve):</label><input type="number" id="set-51g1td" step="0.05" value="1.0"></div>
+                                    <div class="setting-field"><label for="set-50n1p">50N1P Neutral Inst Level 1 (A):</label><input type="number" id="set-50n1p" step="0.1" value="4.0"></div>
+                                </div>
+
+                                <!-- Accordion Category 3: Sequence & Voltage Elements -->
+                                <div class="settings-group">
+                                    <h4>Sequence & Voltage Elements (50Q/27/59)</h4>
+                                    <div class="setting-field"><label for="set-50q1p">50Q1P Neg Seq Inst Pickup (A):</label><input type="number" id="set-50q1p" step="0.1" value="2.0"></div>
+                                    <div class="setting-field"><label for="set-27p1p">27P1P Phase Undervoltage (V):</label><input type="number" id="set-27p1p" step="1" value="90"></div>
+                                    <div class="setting-field"><label for="set-27p2p">27P2P Phase Undervoltage L2 (V):</label><input type="number" id="set-27p2p" step="1" value="80"></div>
+                                    <div class="setting-field"><label for="set-59p1p">59P1P Phase Overvoltage (V):</label><input type="number" id="set-59p1p" step="1" value="135"></div>
+                                    <div class="setting-field"><label for="set-59p2p">59P2P Phase Overvoltage L2 (V):</label><input type="number" id="set-59p2p" step="1" value="145"></div>
+                                    <div class="setting-field"><label for="set-59q1p">59Q1P Neg Seq Overvoltage (V):</label><input type="number" id="set-59q1p" step="1" value="40"></div>
+                                </div>
+
+                                <!-- Accordion Category 4: Frequency & Sync Check -->
+                                <div class="settings-group">
+                                    <h4>Frequency, Synch check & Power (81/25/32)</h4>
+                                    <div class="setting-field"><label for="set-81u1p">81U1P Underfrequency (Hz):</label><input type="number" id="set-81u1p" step="0.1" value="57.5"></div>
+                                    <div class="setting-field"><label for="set-81o1p">81O1P Overfrequency (Hz):</label><input type="number" id="set-81o1p" step="0.1" value="62.0"></div>
+                                    <div class="setting-field"><label for="set-81r1p">81R1P Rate-of-Change df/dt (Hz/s):</label><input type="number" id="set-81r1p" step="0.1" value="2.0"></div>
+                                    <div class="setting-field"><label for="set-25ang">25 Sync Angle Diff Limit (°):</label><input type="number" id="set-25ang" step="1" value="20"></div>
+                                    <div class="setting-field"><label for="set-25vdiff">25 Sync Voltage Diff Limit (V):</label><input type="number" id="set-25vdiff" step="1" value="10"></div>
+                                    <div class="setting-field"><label for="set-32p1p">32P1P Reverse Active Power (kW):</label><input type="number" id="set-32p1p" step="0.1" value="-0.5"></div>
+                                </div>
+
+                                <!-- Accordion Category 5: Thermal & Arc Flash -->
+                                <div class="settings-group">
+                                    <h4>Thermal, RTD & Arc Flash (49/50PAF)</h4>
+                                    <div class="setting-field"><label for="set-49t">49T Bearing Temp Trip (°C):</label><input type="number" id="set-49t" step="1" value="85"></div>
+                                    <div class="setting-field"><label for="set-49wdgt">49WDGT Winding Temp Trip (°C):</label><input type="number" id="set-49wdgt" step="1" value="115"></div>
+                                    <div class="setting-field"><label for="set-87lt">87LT Line Thermal Overload (%):</label><input type="number" id="set-87lt" step="1" value="100"></div>
+                                    <div class="setting-field"><label for="set-50paf">50PAF Arc Flash Current threshold (A):</label><input type="number" id="set-50paf" step="0.1" value="1.5"></div>
+                                </div>
+
+                                <!-- Accordion Category 6: Equations and Recloser -->
+                                <div class="settings-group">
+                                    <h4>Recloser (79) & Logic Equations</h4>
+                                    <div class="setting-field"><label for="set-79shots">79 Max Recloser Shots (0-4):</label><input type="number" id="set-79shots" min="0" max="4" step="1" value="1"></div>
+                                    <div class="setting-field"><label for="set-79rst">79 Reclose Reset Time (s):</label><input type="number" id="set-79rst" step="1" value="30"></div>
+                                    <div class="setting-field logic-field"><label for="set-selogic-trip">TRIP =</label><input type="text" id="set-selogic-trip" value="51P1T OR 50P1 OR 50G1 OR 50Q1 OR 50PAF OR 49T"></div>
+                                    <div class="setting-field logic-field"><label for="set-selogic-out101">OUT101 =</label><input type="text" id="set-selogic-out101" value="TRIP"></div>
+                                </div>
+
+                                <!-- Accordion Category 7: Front Panel Target LEDs Labeling -->
+                                <div class="settings-group">
+                                    <h4>Front Panel Target LEDs Equation</h4>
+                                    <div class="setting-field logic-field"><label for="set-led-t1">T01 LED (Default: 51P1):</label><input type="text" id="set-led-t1" value="51P1"></div>
+                                    <div class="setting-field logic-field"><label for="set-led-t2">T02 LED (Default: 50P1):</label><input type="text" id="set-led-t2" value="50P1"></div>
+                                    <div class="setting-field logic-field"><label for="set-led-t3">T03 LED (Default: 50G1):</label><input type="text" id="set-led-t3" value="50G1"></div>
+                                    <div class="setting-field logic-field"><label for="set-led-t4">T04 LED (Default: TRIP):</label><input type="text" id="set-led-t4" value="TRIP"></div>
+                                    <div class="setting-field logic-field"><label for="set-led-t5">T05 LED (Default: 52A):</label><input type="text" id="set-led-t5" value="52A"></div>
+                                    <div class="setting-field logic-field"><label for="set-led-t6">T06 LED (Default: 25):</label><input type="text" id="set-led-t6" value="25"></div>
+                                </div>
+
+                                <div class="quickset-actions-row" style="display: flex; gap: 12px; margin-top: 10px;">
+                                    <button id="btn-save-settings" class="ts-action-btn success" style="flex: 1; margin: 0; padding: 10px 14px; font-weight: bold; border-radius: 6px; cursor: pointer; border: none; font-size: 12px;">Save Active Profile</button>
+                                    <button id="btn-reset-settings" class="ts-action-btn danger" style="flex: 1; margin: 0; padding: 10px 14px; font-weight: bold; border-radius: 6px; cursor: pointer; border: none; font-size: 12px;">Reset Settings to Default</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: AcSELerator Settings Import/Export -->
+                    <div id="tab-content-acselerator" class="cr-tab-content-block hidden">
+                        <div class="acselerator-wrapper" style="display: flex; flex-direction: column; gap: 20px; padding: 10px;">
+                            <div class="acselerator-section">
+                                <h3 style="margin-bottom: 10px;">Export Current Settings</h3>
+                                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">Copy the current configuration block to save your active profile settings:</p>
+                                <textarea id="acselerator-export-area" readonly style="width: 100%; height: 180px; font-family: monospace; font-size: 12px; background: #0f172a; color: #39ff14; padding: 10px; border: 1px solid #334155; border-radius: 6px; resize: none;"></textarea>
+                                <button id="btn-acselerator-copy" class="ts-action-btn" style="margin-top: 10px;">Copy Settings To Clipboard</button>
+                            </div>
+                            <div class="acselerator-section" style="border-top: 1px solid #334155; padding-top: 20px;">
+                                <h3 style="margin-bottom: 10px;">Import / Bulk Load Settings</h3>
+                                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">Paste a settings text block (key=value format) and upload them to the relay:</p>
+                                <textarea id="acselerator-import-area" placeholder="50P1P = 5.0&#10;51P1P = 2.0&#10;..." style="width: 100%; height: 180px; font-family: monospace; font-size: 12px; background: #0f172a; color: #fff; padding: 10px; border: 1px solid #334155; border-radius: 6px; resize: none;"></textarea>
+                                <button id="btn-acselerator-upload" class="ts-action-btn" style="margin-top: 10px; background-color: #2563eb;">Upload Settings File</button>
+                            </div>
+                            <div class="acselerator-section" style="border-top: 1px solid #cbd5e1; padding-top: 20px;">
+                                <h3 style="margin-bottom: 5px; color: #0f172a;">Visual SELogic Builder</h3>
+                                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">Select target settings, click logic variables and operators to construct a SELogic equation, then write it to settings:</p>
+                                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                    <label style="font-size: 12px; font-weight: bold; align-self: center; color: #334155;">Target Setting:</label>
+                                    <select id="selogic-builder-target" style="padding: 4px; border-radius: 4px; font-size: 12px; border: 1.5px solid #94a3b8;">
+                                        <option value="selogic_trip">SELOGIC_TRIP (Relay Trip Equation)</option>
+                                        <option value="selogic_out101">SELOGIC_OUT101 (Output contact 101)</option>
+                                        <option value="t01_led">T01_LED (Target LED 1)</option>
+                                        <option value="t02_led">T02_LED (Target LED 2)</option>
+                                    </select>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+                                    <button class="preset-btn builder-chip" data-val="51P1" style="padding: 4px 8px; font-size: 11px; margin: 0;">51P1</button>
+                                    <button class="preset-btn builder-chip" data-val="50P1" style="padding: 4px 8px; font-size: 11px; margin: 0;">50P1</button>
+                                    <button class="preset-btn builder-chip" data-val="50G1" style="padding: 4px 8px; font-size: 11px; margin: 0;">50G1</button>
+                                    <button class="preset-btn builder-chip" data-val="50PAF" style="padding: 4px 8px; font-size: 11px; margin: 0;">50PAF</button>
+                                    <button class="preset-btn builder-chip" data-val="49T" style="padding: 4px 8px; font-size: 11px; margin: 0;">49T</button>
+                                    <button class="preset-btn builder-chip" data-val="AND" style="padding: 4px 8px; font-size: 11px; margin: 0; border-color: #2563eb; color: #2563eb;">AND</button>
+                                    <button class="preset-btn builder-chip" data-val="OR" style="padding: 4px 8px; font-size: 11px; margin: 0; border-color: #2563eb; color: #2563eb;">OR</button>
+                                    <button class="preset-btn builder-chip" data-val="NOT" style="padding: 4px 8px; font-size: 11px; margin: 0; border-color: #2563eb; color: #2563eb;">NOT</button>
+                                    <button class="preset-btn builder-chip" data-val="(" style="padding: 4px 8px; font-size: 11px; margin: 0; border-color: #e2e8f0; color: #0f172a;">(</button>
+                                    <button class="preset-btn builder-chip" data-val=")" style="padding: 4px 8px; font-size: 11px; margin: 0; border-color: #e2e8f0; color: #0f172a;">)</button>
+                                </div>
+                                <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+                                    <input type="text" id="selogic-builder-output" readonly placeholder="Click variables above to build equation..." style="flex: 1; padding: 6px 12px; font-family: monospace; font-size: 12px; background: #f8fafc; border: 1.5px solid #94a3b8; border-radius: 6px; color: #0f172a;" />
+                                    <button id="btn-builder-clear" class="preset-btn" style="padding: 6px 10px; margin: 0; border-color: #ef4444; color: #ef4444; width: 80px;">Clear</button>
+                                </div>
+                                <button id="btn-builder-save" class="ts-action-btn" style="background-color: #16a34a; margin: 0; width: 100%;">Save Compiled Logic to Target Setting</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 5: Virtual Test Set Calibration -->
+                    <div id="tab-content-testset" class="cr-tab-content-block hidden">
+                        <div class="testset-wrapper" style="display: flex; flex-direction: column; gap: 20px; padding: 10px;">
+                            <div class="testset-controls" style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px; align-items: end;">
+                                <div>
+                                    <label style="display: block; margin-bottom: 6px; font-size: 14px;">Select Automated Calibration / Protection Test:</label>
+                                    <select id="testset-select" class="select-field" style="width: 100%; padding: 8px; border-radius: 6px; background: #0f172a; border: 1px solid #334155; color: #fff; height: 38px;">
+                                        <option value="50P_SWEEP">50P Instantaneous Phase Overcurrent Pickup Sweep</option>
+                                        <option value="51P_TIMING">51P Inverse-Time Phase Overcurrent Curve Timing Test</option>
+                                        <option value="50G_SWEEP">50G Instantaneous Ground Overcurrent Pickup Sweep</option>
+                                        <option value="81U_SWEEP">81U Underfrequency Level 1 Pickup Sweep</option>
+                                    </select>
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <button id="btn-testset-run" class="ts-action-btn" style="background-color: #10b981; margin: 0; flex: 1; height: 38px;">Run Test</button>
+                                    <button id="btn-testset-stop" class="ts-action-btn" style="background-color: #ef4444; margin: 0; flex: 1; height: 38px;" disabled>Stop</button>
+                                </div>
+                             </div>
+
+                             <div class="testset-status-panel" style="background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 15px;">
+                                 <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
+                                     <span>Test State: <strong id="testset-state">IDLE</strong></span>
+                                     <span id="testset-progress-text">0%</span>
+                                 </div>
+                                 <div class="testset-progress-bar-bg" style="width: 100%; height: 10px; background: #1e293b; border-radius: 5px; overflow: hidden; margin-bottom: 12px;">
+                                     <div id="testset-progress-bar" style="width: 0%; height: 100%; background: #10b981; transition: width 0.1s linear;"></div>
+                                 </div>
+                                 <div id="testset-log" style="font-family: monospace; font-size: 12px; color: #38bdf8; height: 80px; overflow-y: auto; background: #020617; padding: 8px; border-radius: 4px; border: 1px solid #1e293b;">
+                                     [TEST SET] Ready. Select a test suite and click "Run Test" to inject signals.
+                                 </div>
+                             </div>
+
+                             <div class="testset-report-section" style="border-top: 1px solid #334155; padding-top: 20px;">
+                                 <h3 style="margin-bottom: 10px;">NETA ATS Calibration Report Sheet</h3>
+                                 <div id="testset-report-table-container">
+                                     <p style="font-size: 13px; color: var(--text-muted); font-style: italic;">No test report generated yet. Run a calibration sweep.</p>
+                                 </div>
+                             </div>
+
+                             <div class="testset-curve-section" style="border-top: 1px solid #334155; padding-top: 15px; display: flex; flex-direction: column; gap: 8px;">
+                                 <h3 style="margin-bottom: 5px;">Time-Overcurrent Inverse Curve (IEEE U3)</h3>
+                                 <div style="width: 100%; display: flex; justify-content: center; background: #0b0f17; border-radius: 8px; border: 1px solid #1e293b; padding: 10px;">
+                                     <svg id="toc-curve-svg" width="360" height="200" style="background-color: #030712; overflow: visible;">
+                                         <!-- Grid Lines -->
+                                         <line x1="40" y1="20" x2="40" y2="180" stroke="#334155" stroke-width="1"/>
+                                         <line x1="40" y1="180" x2="340" y2="180" stroke="#334155" stroke-width="1"/>
+                                         <!-- X Grid (Current Multiple) -->
+                                         <line x1="100" y1="20" x2="100" y2="180" stroke="#1f2937" stroke-width="0.5" stroke-dasharray="2 2"/>
+                                         <line x1="160" y1="20" x2="160" y2="180" stroke="#1f2937" stroke-width="0.5" stroke-dasharray="2 2"/>
+                                         <line x1="220" y1="20" x2="220" y2="180" stroke="#1f2937" stroke-width="0.5" stroke-dasharray="2 2"/>
+                                         <line x1="280" y1="20" x2="280" y2="180" stroke="#1f2937" stroke-width="0.5" stroke-dasharray="2 2"/>
+                                         <!-- Y Grid (Time in Sec) -->
+                                         <line x1="40" y1="50" x2="340" y2="50" stroke="#1f2937" stroke-width="0.5" stroke-dasharray="2 2"/>
+                                         <line x1="40" y1="100" x2="340" y2="100" stroke="#1f2937" stroke-width="0.5" stroke-dasharray="2 2"/>
+                                         <line x1="40" y1="150" x2="340" y2="150" stroke="#1f2937" stroke-width="0.5" stroke-dasharray="2 2"/>
+                                         
+                                         <!-- Ideal curve path (approximate visualization) -->
+                                         <path d="M 60 40 Q 100 120 340 170" fill="none" stroke="#2563eb" stroke-width="2"/>
+                                         
+                                         <!-- Labels -->
+                                         <text x="40" y="12" fill="#64748b" font-size="8" text-anchor="middle" font-family="sans-serif">Time (s)</text>
+                                         <text x="340" y="195" fill="#64748b" font-size="8" text-anchor="end" font-family="sans-serif">I/Ipu Multiple</text>
+                                         <text x="32" y="53" fill="#64748b" font-size="8" text-anchor="end" font-family="sans-serif">10s</text>
+                                         <text x="32" y="103" fill="#64748b" font-size="8" text-anchor="end" font-family="sans-serif">1s</text>
+                                         <text x="32" y="153" fill="#64748b" font-size="8" text-anchor="end" font-family="sans-serif">0.1s</text>
+                                         <text x="100" y="192" fill="#64748b" font-size="8" text-anchor="middle" font-family="sans-serif">2</text>
+                                         <text x="160" y="192" fill="#64748b" font-size="8" text-anchor="middle" font-family="sans-serif">4</text>
+                                         <text x="220" y="192" fill="#64748b" font-size="8" text-anchor="middle" font-family="sans-serif">6</text>
+                                         <text x="280" y="192" fill="#64748b" font-size="8" text-anchor="middle" font-family="sans-serif">8</text>
+                                         
+                                         <!-- Injected Current Operating Dot Indicator -->
+                                         <circle id="toc-operating-dot" cx="40" cy="180" r="5" fill="#ef4444" opacity="0"/>
+                                     </svg>
+                                 </div>
+                              </div>
+                          </div>
+                      </div>
+
+                      <!-- TAB 6: SCADA Telemetry Simulation -->
+                      <div id="tab-content-modbus" class="cr-tab-content-block hidden">
+                          <div class="scada-wrapper" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 10px; height: 100%; min-height: 0;">
+                              
+                              <!-- Modbus Side -->
+                              <div class="modbus-side" style="display: flex; flex-direction: column; gap: 10px; min-height: 0;">
+                                  <div>
+                                      <h3 style="font-size: 15px; margin: 0; color: #0f172a;">Virtual Modbus TCP Server</h3>
+                                      <p style="font-size: 11px; color: var(--text-muted); margin: 2px 0 6px 0;">Registers mapped on port 502:</p>
+                                  </div>
+                                  <div class="modbus-grid" style="display: grid; grid-template-columns: 1fr; gap: 4px; max-height: 140px; overflow-y: auto; background: #0f172a; padding: 8px; border-radius: 6px; border: 1.5px solid #cbd5e1;">
+                                      <div style="font-size: 10px; font-family: monospace; color: #a7f3d0; border-bottom: 1px solid #1e293b; padding: 2px 0;">[30001] Phase A (IA): <span id="modbus-30001">0.00</span> A</div>
+                                      <div style="font-size: 10px; font-family: monospace; color: #a7f3d0; border-bottom: 1px solid #1e293b; padding: 2px 0;">[30002] Phase B (IB): <span id="modbus-30002">0.00</span> A</div>
+                                      <div style="font-size: 10px; font-family: monospace; color: #a7f3d0; border-bottom: 1px solid #1e293b; padding: 2px 0;">[30003] Phase C (IC): <span id="modbus-30003">0.00</span> A</div>
+                                      <div style="font-size: 10px; font-family: monospace; color: #a7f3d0; border-bottom: 1px solid #1e293b; padding: 2px 0;">[30005] Voltage (VAB): <span id="modbus-30005">120.00</span> V</div>
+                                      <div style="font-size: 10px; font-family: monospace; color: #a7f3d0; border-bottom: 1px solid #1e293b; padding: 2px 0;">[30008] Winding Temp: <span id="modbus-30008">65.0</span> °C</div>
+                                      <div style="font-size: 10px; font-family: monospace; color: #a7f3d0; border-bottom: 1px solid #1e293b; padding: 2px 0;">[40003] Breaker (52A): <span id="modbus-40003">1</span></div>
+                                  </div>
+                                  <div class="modbus-query-log" style="background: #020617; border: 1px solid #1e293b; border-radius: 6px; padding: 8px; font-family: monospace; font-size: 10px; height: 100px; overflow-y: auto; color: #fbbf24; flex: 1;">
+                                      <div style="color: #64748b;">[Modbus Logger Active]</div>
+                                      <div id="modbus-log-pane">SCADA Master polling initiated...</div>
+                                  </div>
+                              </div>
+                              
+                              <!-- DNP3 Side -->
+                              <div class="dnp3-side" style="display: flex; flex-direction: column; gap: 10px; min-height: 0;">
+                                  <div>
+                                      <h3 style="font-size: 15px; margin: 0; color: #0f172a;">Virtual DNP3 Outstation</h3>
+                                      <p style="font-size: 11px; color: var(--text-muted); margin: 2px 0 6px 0;">DNP3 Objects mapped on port 20000:</p>
+                                  </div>
+                                  <div class="dnp3-grid" style="display: grid; grid-template-columns: 1fr; gap: 4px; max-height: 140px; overflow-y: auto; background: #0f172a; padding: 8px; border-radius: 6px; border: 1.5px solid #cbd5e1;">
+                                      <div style="font-size: 10px; font-family: monospace; color: #93c5fd; border-bottom: 1px solid #1e293b; padding: 2px 0;">Obj 30 Var 1 (AI 0) IA: <span id="dnp3-ai0">0.00</span> A</div>
+                                      <div style="font-size: 10px; font-family: monospace; color: #93c5fd; border-bottom: 1px solid #1e293b; padding: 2px 0;">Obj 30 Var 1 (AI 1) IB: <span id="dnp3-ai1">0.00</span> A</div>
+                                      <div style="font-size: 10px; font-family: monospace; color: #93c5fd; border-bottom: 1px solid #1e293b; padding: 2px 0;">Obj 30 Var 1 (AI 2) IC: <span id="dnp3-ai2">0.00</span> A</div>
+                                      <div style="font-size: 10px; font-family: monospace; color: #93c5fd; border-bottom: 1px solid #1e293b; padding: 2px 0;">Obj 30 Var 1 (AI 3) Freq: <span id="dnp3-ai3">60.00</span> Hz</div>
+                                      <div style="font-size: 10px; font-family: monospace; color: #93c5fd; border-bottom: 1px solid #1e293b; padding: 2px 0;">Obj 1 Var 1 (BI 0) 52A: <span id="dnp3-bi0">1</span></div>
+                                      <div style="font-size: 10px; font-family: monospace; color: #93c5fd; border-bottom: 1px solid #1e293b; padding: 2px 0;">Obj 1 Var 1 (BI 1) Trip: <span id="dnp3-bi1">0</span></div>
+                                  </div>
+                                  <div class="dnp3-query-log" style="background: #020617; border: 1px solid #1e293b; border-radius: 6px; padding: 8px; font-family: monospace; font-size: 10px; height: 100px; overflow-y: auto; color: #60a5fa; flex: 1;">
+                                      <div style="color: #64748b;">[DNP3 Outstation Logger Active]</div>
+                                      <div id="dnp3-log-pane">DNP3 Session established on Link Address 102...</div>
+                                  </div>
+                              </div>
+                              
+                          </div>
+                      </div>
+
+                      <!-- TAB 7: Practice Arena -->
+                      <div id="tab-content-practice" class="cr-tab-content-block hidden">
+                          <div class="practice-wrapper" style="padding: 15px; display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; overflow-y: auto;">
+                              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                                  <h3 style="font-size: 15px; margin: 0; color: #0f172a; border-left: 3px solid var(--primary); padding-left: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Practice Arena</h3>
+                                  <div style="background-color: #2563eb; color: white; padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 12px;" id="practice-scoreboard">Score: 0 / 30 Passed</div>
+                              </div>
+                                <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px; font-size: 12.5px; color: #166534; line-height: 1.4; margin-bottom: 5px; text-align: left;">
+                                    <div style="margin-bottom: 5px;"><strong>⚡ Initialize Grid States</strong>: Sets up test currents and voltages on the grid injectors to simulate the electrical conditions for the selected exercise.</div>
+                                    <div><strong>✓ Check Settings</strong>: Assesses your current configured relay settings against the target parameters to grade your progress.</div>
+                                </div>
+                                <div class="group-select-row">
+                                   <label for="practice-select">Select Simulation Scenario:</label>
+                                   <select id="practice-select" style="flex: 1;">
+                                       <option value="1">1. Phase Instantaneous Level 1 (50P1P)</option>
+                                       <option value="2">2. Phase Time Overcurrent (51P1P)</option>
+                                       <option value="3">3. Phase Time Dial Curve (51P1TD)</option>
+                                       <option value="4">4. Ground Inst Overcurrent (50G1P)</option>
+                                       <option value="5">5. Ground Time Overcurrent (51G1P)</option>
+                                       <option value="6">6. Ground Time Dial Curve (51G1TD)</option>
+                                       <option value="7">7. Neutral Inst Overcurrent (50N1P)</option>
+                                       <option value="8">8. Neg Seq Inst Overcurrent (50Q1P)</option>
+                                       <option value="9">9. Undervoltage Alarm Level 1 (27P1P)</option>
+                                       <option value="10">10. Undervoltage Emergency Level 2 (27P2P)</option>
+                                       <option value="11">11. Overvoltage Protection Level 1 (59P1P)</option>
+                                       <option value="12">12. Overvoltage Surge Isolation Level 2 (59P2P)</option>
+                                       <option value="13">13. Neg Seq Overvoltage Protection (59Q1P)</option>
+                                       <option value="14">14. Load Shedding Underfrequency (81U1P)</option>
+                                       <option value="15">15. Turbine Overfrequency Protection (81O1P)</option>
+                                       <option value="16">16. Grid Island Rate-of-Change (81R1P)</option>
+                                       <option value="17">17. Safe Synchronism Check Angle (25ANG)</option>
+                                       <option value="18">18. Sync Bus Voltage Difference (25VDIFF)</option>
+                                       <option value="19">19. Turbine Reverse Power Lockout (32P1P)</option>
+                                       <option value="20">20. Transformer Overtemp Alarm (49T)</option>
+                                       <option value="21">21. Heavy Winding Temperature Trip (49WDGT)</option>
+                                       <option value="22">22. Line Differential Selectivity (87LT)</option>
+                                       <option value="23">23. Arc Flash Fault Current (50PAF)</option>
+                                       <option value="24">24. Recloser Line Restoration Attempts (79SHOTS)</option>
+                                       <option value="25">25. Recloser Dead Time Reset Timer (79RST)</option>
+                                       <option value="26">26. Customizable SELogic Trip Custom Logic</option>
+                                       <option value="27">27. Contact Assignation (OUT101)</option>
+                                       <option value="28">28. Front Panel Target LED 1 Map (T01_LED)</option>
+                                       <option value="29">29. Front Panel Target LED 2 Map (T02_LED)</option>
+                                       <option value="30">30. Front Panel Target LED 4 Map (T04_LED)</option>
+                                   </select>
+                               </div>
+                               <div class="settings-group" style="margin-bottom: 0;">
+                                   <h4 id="practice-title" style="margin-top: 0; font-size: 14px; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px;">Scenario 1: Phase Instantaneous Level 1</h4>
+                                   <p id="practice-desc" style="font-size: 13px; color: #475569; line-height: 1.5; margin-bottom: 12px;"></p>
+                                   <div style="font-size: 12px; color: #1e3a8a; background-color: #eff6ff; border-left: 3px solid #3b82f6; padding: 8px 12px; border-radius: 0 6px 6px 0; margin-bottom: 12px; text-align: left;">
+                                       <strong>Clue:</strong> <span id="practice-clue">Type the target value into the setting in the QuickSet logic or Touchscreen Settings tab.</span>
+                                   </div>
+                                   <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; font-family: monospace; font-size: 12px; margin-bottom: 14px;">
+                                       <div>Setting Key: <span id="practice-key" style="font-weight: bold; color: #2563eb;">50P1P</span></div>
+                                       <div>Current Value: <span id="practice-current" style="font-weight: bold; color: #dc2626;">5.0</span></div>
+                                       <div>Target Value: <span id="practice-target" style="font-weight: bold; color: #16a34a;">6.5</span></div>
+                                   </div>
+                                   <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+                                        <button id="btn-practice-apply" class="preset-btn" style="flex: 1.2; border-color: #2563eb; color: #2563eb; font-weight: bold; font-size: 11px; padding: 8px;">Initialize Grid States</button>
+                                        <button id="btn-practice-check" class="preset-btn" style="flex: 1.2; background-color: #16a34a; border-color: #16a34a; color: white; font-weight: bold; font-size: 11px; padding: 8px;">Check Settings</button>
+                                        <button id="btn-practice-reset-global" class="preset-btn" style="flex: 0.8; background-color: #ef4444; border-color: #ef4444; color: white; font-weight: bold; font-size: 11px; padding: 8px;">Global Reset</button>
+                                    </div>
+                                    <div style="margin-top: 10px; font-size: 11px; color: #64748b; line-height: 1.4; background-color: #f8fafc; padding: 8px; border-radius: 6px; border: 1px dashed #cbd5e1; text-align: left;">
+                                        <strong>💡 How to solve:</strong>
+                                        <ul style="margin: 4px 0 0 16px; padding: 0;">
+                                            <li>Step 1: Click <strong style="color: #2563eb;">Initialize Grid States</strong> first.</li>
+                                            <li>Step 2: Follow the blue/red blinking elements to find which tab or settings input field to change.</li>
+                                            <li>Step 3: Edit the setting value and click the save/apply buttons on that tab.</li>
+                                            <li>Step 4: Return here and click <strong style="color: #16a34a;">Check Settings</strong>.</li>
+                                        </ul>
+                                    </div>
+                               </div>
+                               <div id="practice-result" style="padding: 12px; border-radius: 8px; font-size: 13px; font-weight: bold; display: none; margin-top: 10px;"></div>
+                           </div>
+                       </div>
+                 </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Interactive Info Guide Modal -->
+    <div id="info-guide-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header" style="background: linear-gradient(95deg, #0284c7 0%, #0369a1 100%);">
+                <h2 id="info-guide-title">📘 Front Panel Guide</h2>
+                <button id="btn-close-info-guide" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div id="info-guide-body-content">
+                    <!-- Dynamic content will be injected here -->
+                </div>
+                <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #e2e8f0; padding-top: 15px;">
+                    <button id="btn-info-guide-action" class="ts-action-btn success" style="margin: 0; padding: 8px 16px; font-size: 13px; font-weight: bold; background-color: #0284c7; border: none; border-radius: 6px; color: #fff; cursor: pointer;">Simulate Action</button>
+                    <button id="btn-info-guide-close" class="ts-action-btn danger" style="margin: 0; padding: 8px 16px; font-size: 13px; font-weight: bold; background-color: #64748b; border: none; border-radius: 6px; color: #fff; cursor: pointer;">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Guide Modal -->
+    <div id="help-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚡ SEL-751 Feeder Protection Relay Guide</h2>
+                <button id="btn-close-help" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3>📖 How to Use the Digital Twin</h3>
+                <p>Welcome to the SEL-751 simulator. This application lets you inject grid currents/voltages and program settings on the relay terminal or touch/LCD screen.</p>
+                <p style="font-size: 11px; color: #ef4444; font-weight: 600; font-style: italic; border-top: 1px dashed #cbd5e1; padding-top: 8px; margin-top: 8px; margin-bottom: 0;">
+                    * This digital twin simulator was developed as a sidequest by Engr. Franz Xyrlo I. Tobias, PEE.
+                </p>
+                
+                <div class="guide-sections">
+                    <div class="guide-card">
+                        <h4>🔌 1. Grid Injector (Left / Tab 1)</h4>
+                        <p>Simulate currents, voltages, and fault scenarios. Use the <strong>presets</strong> (Normal Load, Ground Fault, etc.) to quickly apply pre-calculated electrical anomalies to the inputs.</p>
+                    </div>
+                    
+                    <div class="guide-card">
+                        <h4>🎛️ 2. Relay Settings Tab (QuickSet Logic)</h4>
+                        <p>Modify settings like <code>50P1P</code> (Phase Pickup), <code>51P1P</code> (Time Overcurrent), and custom logic formulas (SELogic equations). Click <strong>Save/Apply</strong> inside the settings page to program the relay.</p>
+                    </div>
+                    
+                    <div class="guide-card">
+                        <h4>🎯 3. Practice Arena</h4>
+                        <p>Complete the 30 protection engineering scenarios. Each exercise gives you a target parameter. Initialize the grid state, follow the flashing guidance highlights, solve the setting, and click <strong>Check Settings</strong> to earn points!</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 15px; padding: 12px; background-color: #eff6ff; border-left: 4px solid #3b82f6; border-radius: 0 8px 8px 0; font-size: 13px; color: #1e40af;">
+                    <strong>💡 Pro Tip:</strong> If the relay trips, look at the front panel LEDs (e.g. <code>TRIP</code>, <code>50P</code>, <code>51P</code>) to understand which element initiated the trip, and press the <strong>TARGET RESET</strong> button on the physical bezel to clear the flags.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Persistent Practice HUD Widget -->
+    <div id="practice-hud" class="practice-hud-card">
+        <div class="hud-header" id="practice-hud-header" style="cursor: pointer;">
+            <div style="display: flex; align-items: center;">
+                <span id="hud-status-dot" class="hud-status-dot"></span>
+                <h4 id="hud-title">Practice Objective Active</h4>
+            </div>
+            <button id="btn-toggle-hud" class="hud-toggle-btn" title="Minimize/Maximize Objective Panel">—</button>
+        </div>
+        <div id="hud-body" class="hud-body-content">
+            <div class="hud-meta">
+                <div style="margin-bottom: 6px;"><strong style="color: #60a5fa;">Challenge:</strong> <span id="hud-desc" style="font-weight: 500;">Go to Practice Arena tab and select an exercise to begin.</span></div>
+                <div class="hud-clue-box">
+                    <strong>Clue / Instructions:</strong>
+                    <div id="hud-clue" style="margin-top: 4px; line-height: 1.4;">Pick a scenario from the list to see guide steps.</div>
+                </div>
+            </div>
+            <div class="hud-values-grid">
+                <div class="hud-val-box">
+                    <span class="label">Setting Key</span>
+                    <span id="hud-key" class="value key">-</span>
+                </div>
+                <div class="hud-val-box">
+                    <span class="label">Current</span>
+                    <span id="hud-current" class="value current">-</span>
+                </div>
+                <div class="hud-val-box">
+                    <span class="label">Target</span>
+                    <span id="hud-target" class="value target">-</span>
+                </div>
+            </div>
+            <div class="hud-actions">
+                <button id="btn-hud-apply" class="hud-btn apply" title="Initialize the grid states for this scenario">⚡ Initialize Grid</button>
+                <button id="btn-hud-check" class="hud-btn check" title="Verify your relay configurations and grade">✓ Check Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Challenge Result Modal -->
+    <div id="challenge-result-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 500px; border: 1.5px solid #cbd5e1;">
+            <div id="challenge-result-header" class="modal-header">
+                <h2 id="challenge-result-title">Challenge Verification Result</h2>
+                <button id="btn-close-result" class="modal-close-btn" style="color: #cbd5e1;">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align: center; padding: 25px 20px;">
+                <div id="challenge-result-icon" style="font-size: 50px; margin-bottom: 12px;">🎉</div>
+                <h3 id="challenge-result-status-text" style="font-size: 18px; margin: 0 0 10px 0; color: #0f172a;">Verification Passed!</h3>
+                <p id="challenge-result-desc" style="font-size: 13px; color: #475569; line-height: 1.6; margin-bottom: 20px; text-align: left; background-color: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; max-height: 180px; overflow-y: auto;">
+                    Explanation of what was achieved...
+                </p>
+                <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px; font-weight: bold; font-size: 13px; margin-bottom: 18px; color: #1e40af;">
+                    Total Solved: <span id="challenge-result-score">0 / 30 Passed</span>
+                </div>
+                <button id="btn-challenge-result-ok" class="hud-btn check" style="width: 100%; padding: 10px; font-size: 12.5px; font-weight: bold; border-radius: 6px;">Continue Training</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Reset Confirmation Modal -->
+    <div id="reset-confirm-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 450px; border: 2px solid #ef4444;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);">
+                <h2>⚠️ Factory Reset Alert</h2>
+                <button id="btn-close-reset-confirm" class="modal-close-btn" style="color: white;">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align: center; padding: 25px 20px;">
+                <div style="font-size: 40px; color: #ef4444; margin-bottom: 12px;">🔄</div>
+                <h3 style="margin: 0 0 8px 0; color: #0f172a; font-size: 16px;">Reset Simulator to Factory Defaults?</h3>
+                <p style="font-size: 12.5px; color: #64748b; line-height: 1.5; margin-bottom: 20px; text-align: left;">
+                    This will delete all solved practice scenario scores, reset all relay parameters back to standard factory settings, and clear the event records log. The simulator will reboot.
+                </p>
+                <div style="display: flex; gap: 10px;">
+                    <button id="btn-reset-confirm-cancel" class="preset-btn" style="flex: 1; border-color: #cbd5e1; color: #475569; padding: 8px; font-size: 12px;">Cancel</button>
+                    <button id="btn-reset-confirm-yes" class="hud-btn" style="flex: 1; background-color: #ef4444; padding: 8px; font-size: 12px; font-weight: bold; border-radius: 6px;" onmouseover="this.style.backgroundColor='#dc2626'" onmouseout="this.style.backgroundColor='#ef4444'">Yes, Factory Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Certificate of Completion Modal -->
+    <div id="certificate-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 550px; border: 3px solid #eab308; background: radial-gradient(circle, #1e293b 0%, #0f172a 100%); color: white;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%); border-bottom: 2px solid #ca8a04;">
+                <h2 style="color: #0f172a; font-weight: 800; letter-spacing: 1px; font-size: 14px;">🎖️ CERTIFICATE OF ACCOMPLISHMENT</h2>
+                <button id="btn-close-cert" class="modal-close-btn" style="color: #0f172a;">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align: center; padding: 35px 25px;">
+                <div style="font-size: 64px; animation: float-badge 3s ease-in-out infinite; margin-bottom: 15px;">🏆</div>
+                <h2 style="font-family: serif; color: #fef08a; font-size: 22px; margin: 0 0 8px 0; letter-spacing: 0.5px;">Feeder Protection Specialist</h2>
+                <p style="font-size: 12.5px; color: #94a3b8; font-style: italic; margin-bottom: 20px;">This certifies that the user has successfully solved all 30 simulation scenarios on the SEL-751 digital twin protection relay.</p>
+                
+                <div style="border-top: 1px dashed #475569; border-bottom: 1px dashed #475569; padding: 12px 0; margin-bottom: 25px; font-size: 12px; color: #cbd5e1; line-height: 1.6; text-align: left;">
+                    Verified protection engineering competencies include:<br>
+                    <strong>⚡ Inst Overcurrent (50P/50G) &nbsp; | &nbsp; ⚡ Time Overcurrent (51P/51G)<br>
+                    ⚡ Frequency Shedding (81U/81O) &nbsp; | &nbsp; ⚡ Synchrocheck (25) & Reverse Power (32)<br>
+                    ⚡ Optical Arc Flash (50PAF) &nbsp; | &nbsp; ⚡ Auto-Reclose Cycles (79)</strong>
+                </div>
+                
+                <button id="btn-cert-ok" class="hud-btn check" style="background-color: #eab308; color: #0f172a; font-weight: bold; width: 100%; padding: 10px; font-size: 12.5px; border-radius: 6px;" onmouseover="this.style.backgroundColor='#facc15'" onmouseout="this.style.backgroundColor='#eab308'">Return to Simulator</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trip Flash Overlay -->
+    <div id="trip-flash-overlay" class="trip-flash hidden"></div>
+
+    <!-- UI feedback popups/notifications -->
+    <div id="toast" class="toast hidden">Relay Tripped!</div>
+
+    <script src="app.js"></script>
+</body>
+</html>
